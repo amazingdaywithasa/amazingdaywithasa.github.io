@@ -114,31 +114,33 @@ window.FLORA = (() => {
   // Rangkaian: menjulur ke "atas" dari pangkal (0,0); r memutar arah.
   function rangkaian(induk, x, y, s = 1, r = 0, varian = 0) {
     const g = el("g", { transform: `translate(${x} ${y}) rotate(${r}) scale(${s})`, class: "rangkaian" }, induk);
-    palem(g, -18, 6, .9, -38);
-    monstera(g, 26, 4, .72, 34);
-    palem(g, 10, 4, .7, 8);
-    daunLili(g, -4, 0, .8, -8);
-    if (varian === 1) antu(g, 34, -36, .8, 26, W.pink); else antu(g, -38, -40, .8, -30, W.oranye);
-    mawar(g, 28, -66, .9, 10, W.blush, W.pink);
-    lili(g, -6, -72, .62, 8);
-    anggrek(g, -42, -86, .75, -14);
-    anggrek(g, 30, -104, .6, 18);
-    kuncupLili(g, 6, -112, .6, 6);
-    mawar(g, -22, -38, .6, 0, W.putih, W.karamel);
-    pengisi(g, 44, -88, .9, 20);
-    pengisi(g, -52, -60, .8, -24, W.blush);
+    const a = el("g", { class: "angin" }, g); // lapisan goyang seluruh rangkaian
+    palem(a, -18, 6, .9, -38);
+    monstera(a, 26, 4, .72, 34);
+    palem(a, 10, 4, .7, 8);
+    daunLili(a, -4, 0, .8, -8);
+    if (varian === 1) antu(a, 34, -36, .8, 26, W.pink); else antu(a, -38, -40, .8, -30, W.oranye);
+    mawar(a, 28, -66, .9, 10, W.blush, W.pink);
+    lili(a, -6, -72, .62, 8);
+    anggrek(a, -42, -86, .75, -14);
+    anggrek(a, 30, -104, .6, 18);
+    kuncupLili(a, 6, -112, .6, 6);
+    mawar(a, -22, -38, .6, 0, W.putih, W.karamel);
+    pengisi(a, 44, -88, .9, 20);
+    pengisi(a, -52, -60, .8, -24, W.blush);
     return g;
   }
   // Ilustrasi garis lili seperti di halaman sampul moodboard
   function liliGaris(induk, x, y, s = 1, r = 0) {
     const g = el("g", { transform: `translate(${x} ${y}) rotate(${r}) scale(${s})`, class: "lili-garis" }, induk);
-    el("path", { d: "M0 0 C 20 -60 30 -110 70 -170", style: `fill:none;stroke:${W.putih};stroke-width:1.4`, class: "garis" }, g);
-    el("path", { d: "M30 -100 C 50 -120 70 -130 100 -132", style: `fill:none;stroke:${W.putih};stroke-width:1.2`, class: "garis" }, g);
-    daunLili(g, 14, -40, .7, -50, true); daunLili(g, 20, -70, .6, 40, true); daunLili(g, 44, -130, .5, -60, true);
-    lili(g, 70, -170, .75, 20, true);
-    lili(g, 100, -132, .55, 70, true);
-    kuncupLili(g, 52, -150, .55, -20, true);
-    kuncupLili(g, 40, -120, .45, -50, true);
+    const a = el("g", { class: "angin" }, g);
+    el("path", { d: "M0 0 C 20 -60 30 -110 70 -170", style: `fill:none;stroke:${W.putih};stroke-width:1.4`, class: "garis" }, a);
+    el("path", { d: "M30 -100 C 50 -120 70 -130 100 -132", style: `fill:none;stroke:${W.putih};stroke-width:1.2`, class: "garis" }, a);
+    daunLili(a, 14, -40, .7, -50, true); daunLili(a, 20, -70, .6, 40, true); daunLili(a, 44, -130, .5, -60, true);
+    lili(a, 70, -170, .75, 20, true);
+    lili(a, 100, -132, .55, 70, true);
+    kuncupLili(a, 52, -150, .55, -20, true);
+    kuncupLili(a, 40, -120, .45, -50, true);
     return g;
   }
   return { W, el, lili, kuncupLili, anggrek, antu, mawar, monstera, palem, daunLili, pengisi, rangkaian, liliGaris };

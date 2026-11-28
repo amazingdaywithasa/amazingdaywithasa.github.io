@@ -49,7 +49,7 @@
 
   // Simpan titik pangkal tiap lapisan goyang sebelum animasi mekar mengecilkan isinya
   const asal = (g) => { try { const b = g.getBBox(); return b.width ? `${(-b.x / b.width) * 100}% ${(-b.y / b.height) * 100}%` : "50% 100%"; } catch (e) { return "50% 100%"; } };
-  $$(".ayun, g.rangkaian").forEach((g) => { g.dataset.asal = asal(g); });
+  $$(".ayun, .angin, g.rangkaian").forEach((g) => { g.dataset.asal = asal(g); });
 
   if (!ada || tenang) { window.setelahBuka = () => {}; window.amplopTerbuka = () => {}; window.ucapanBaru = () => {}; return; }
   gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin);
@@ -79,14 +79,23 @@
     .from($$(".garis", svg), { drawSVG: 0, duration: durasi, ease: "power2.inOut", stagger: .03 })
     .from($$("ellipse", svg), { scale: 0, transformOrigin: "50% 50%", duration: .4, stagger: .01 }, "-=.6");
 
-  // Bunga dan daun bergoyang pelan seperti tertiup angin (daun lebih lentur dari bunga)
+  // Bunga hidup: seluruh rangkaian berayun dari pangkalnya (lapisan .angin), tiap daun dan bunga
+  // ikut bergoyang dengan tempo sendiri (lapisan .ayun), dan bunga "bernapas" sedikit membesar-mengecil.
   const goyangan = new Map();
+  const acak = gsap.utils.random;
   function goyang(svg) {
     if (goyangan.has(svg)) return goyangan.get(svg);
-    const tw = $$(".ayun", svg).map((g) => {
-      const a = g.classList.contains("daun") ? gsap.utils.random(3, 7) : gsap.utils.random(2, 4.5);
+    const tw = [];
+    $$(".angin", svg).forEach((g, i) => {
+      const a = acak(4, 7), arah = i % 2 ? -1 : 1;
+      gsap.set(g, { transformOrigin: g.dataset.asal || "50% 100%", rotation: -a * arah });
+      tw.push(gsap.to(g, { rotation: a * arah, duration: acak(2.6, 3.6), ease: "sine.inOut", repeat: -1, yoyo: true, delay: acak(0, .8) }));
+    });
+    $$(".ayun", svg).forEach((g) => {
+      const daun = g.classList.contains("daun");
+      const a = daun ? acak(7, 13) : acak(5, 9);
       gsap.set(g, { transformOrigin: g.dataset.asal || "50% 100%", rotation: -a });
-      return gsap.to(g, { rotation: a, duration: gsap.utils.random(2.2, 4), ease: "sine.inOut", repeat: -1, yoyo: true, delay: gsap.utils.random(0, 1.2) });
+      tw.push(gsap.to(g, { rotation: a, scale: daun ? 1 : acak(1.05, 1.1), duration: acak(1.6, 2.8), ease: "sine.inOut", repeat: -1, yoyo: true, delay: acak(0, 1.2) }));
     });
     goyangan.set(svg, tw);
     return tw;
@@ -139,13 +148,13 @@
       $$(":scope > g.rangkaian", svg).forEach((rk, i) => {
         const r0 = gsap.getProperty(rk, "rotation"), y0 = gsap.getProperty(rk, "y"), arah = i % 2 ? -1 : 1;
         gsap.set(rk, { transformOrigin: rk.dataset.asal || "50% 100%" });
-        gsap.fromTo(rk, { rotation: r0 - 6 * arah, y: y0 + 10 }, { rotation: r0 + 6 * arah, y: y0 - 10, ease: "none",
+        gsap.fromTo(rk, { rotation: r0 - 10 * arah, y: y0 + 22 }, { rotation: r0 + 10 * arah, y: y0 - 22, ease: "none",
           scrollTrigger: { trigger: svg, start: "top bottom", end: "bottom top", scrub: 1.2 } });
         rkUtama.push(gsap.quickTo(rk, "skewX", { duration: 1, ease: "power3.out" }));
       });
     });
     if (window.lenis) window.lenis.on("scroll", (l) => {
-      const k = gsap.utils.clamp(-10, 10, -(l.velocity || 0) * .35);
+      const k = gsap.utils.clamp(-16, 16, -(l.velocity || 0) * .6);
       rkUtama.forEach((q, i) => q(i % 2 ? k * .8 : k));
     });
 
