@@ -158,7 +158,12 @@
     a.addEventListener("pause", () => { if (a === aktif) tMusik.classList.remove("main"); });
     return a;
   };
-  const putar = (a) => { if (!a || dimatikan) return; const p = a.play(); if (p && p.catch) p.catch(() => {}); };
+  const galatMusik = [];   // dicatat untuk mode cek (?cek=1)
+  const putar = (a) => {
+    if (!a || dimatikan) return;
+    const p = a.play();
+    if (p && p.catch) p.catch((err) => galatMusik.push((err && (err.name + ": " + err.message)) || String(err)));
+  };
   // Volume bergeser halus (iOS mengabaikan volume, jadi lagu langsung berpindah di sana)
   const pudar = (a, ke, ms, selesai) => {
     const dari = a.volume, t0 = performance.now();
@@ -173,6 +178,7 @@
   const pembuka = buatLagu(D.musikPembuka);
   if (pembuka) pembuka.volume = .6;
   aktif = pembuka;
+  window.__musik = { aktif: () => aktif, galat: galatMusik, dimatikan: () => dimatikan };
   tMusik.addEventListener("click", () => {
     if (!aktif) return;
     if (!aktif.paused) { dimatikan = true; aktif.pause(); } else { dimatikan = false; putar(aktif); }

@@ -66,13 +66,21 @@
       const g = document.querySelector("main .angin") || document.querySelector(".angin");
       const rot = g && ada ? (+gsap.getProperty(g, "rotation")).toFixed(1) : "-";
       kotak.textContent = [
-        "versi anim: 9",
+        "versi anim: 10",
         "pengaturan HP kurangi gerakan: " + (hpKurangiGerak ? "YA (diabaikan, animasi tetap penuh)" : "tidak"),
         "mode animasi: " + (tenang ? "lembut (?gerak=kurang)" : "penuh"),
         "GSAP: " + (ada ? gsap.version : "TIDAK TERMUAT"),
         "frame/detik: " + fps,
         "lapisan angin: " + document.querySelectorAll(".angin").length + ", rotasi sekarang: " + rot + "°",
         "layar: " + innerWidth + "x" + innerHeight,
+        (() => {
+          const m = window.__musik, a = m && m.aktif();
+          if (!a) return "musik: tidak ada";
+          const kesalahan = a.error ? " | galat file " + a.error.code : "";
+          return "musik: " + a.src.split("/").pop() + " | " + (a.paused ? "DIAM" : "MEMUTAR") + " | detik " + a.currentTime.toFixed(1) +
+            " | volume " + a.volume.toFixed(2) + (a.muted ? " (BISU)" : "") + " | siap " + a.readyState + "/4" + kesalahan +
+            (m.dimatikan() ? " | dimatikan tamu" : "") + (m.galat.length ? "\nditolak browser: " + m.galat.slice(-2).join(" / ") : "");
+        })(),
         "browser: " + (navigator.userAgent.match(/(FBAN|Instagram|WhatsApp|Line|SamsungBrowser|CriOS|Chrome|Firefox|FxiOS|Version\/[\d.]+ Mobile.*Safari|Safari)[\/ ]?[\d.]*/) || ["?"])[0]
       ].join("\n");
     };
