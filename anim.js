@@ -51,6 +51,30 @@
   const asal = (g) => { try { const b = g.getBBox(); return b.width ? `${(-b.x / b.width) * 100}% ${(-b.y / b.height) * 100}%` : "50% 100%"; } catch (e) { return "50% 100%"; } };
   $$(".ayun, .angin, g.rangkaian").forEach((g) => { g.dataset.asal = asal(g); });
 
+  // Mode cek (?cek=1): kotak info teknis untuk mendiagnosis animasi di HP. Tidak memuat data pribadi.
+  if (/[?&]cek=1\b/.test(location.search)) {
+    const kotak = document.createElement("pre");
+    kotak.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99;margin:0;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;background:rgba(0,0,0,.82);color:#fff;border-radius:10px";
+    document.body.appendChild(kotak);
+    let fps = 0, n = 0, t0 = performance.now();
+    const hitung = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { fps = n; n = 0; t0 = t; } requestAnimationFrame(hitung); };
+    requestAnimationFrame(hitung);
+    const tulis = () => {
+      const g = document.querySelector("main .angin") || document.querySelector(".angin");
+      const rot = g && ada ? (+gsap.getProperty(g, "rotation")).toFixed(1) : "-";
+      kotak.textContent = [
+        "versi anim: 5",
+        "kurangi gerakan (reduce motion): " + (tenang ? "YA -> animasi dimatikan" : "tidak"),
+        "GSAP: " + (ada ? gsap.version : "TIDAK TERMUAT"),
+        "frame/detik: " + fps,
+        "lapisan angin: " + document.querySelectorAll(".angin").length + ", rotasi sekarang: " + rot + "°",
+        "layar: " + innerWidth + "x" + innerHeight,
+        "browser: " + (navigator.userAgent.match(/(FBAN|Instagram|WhatsApp|Line|SamsungBrowser|CriOS|Chrome|Firefox|FxiOS|Version\/[\d.]+ Mobile.*Safari|Safari)[\/ ]?[\d.]*/) || ["?"])[0]
+      ].join("\n");
+    };
+    setInterval(tulis, 500); tulis();
+  }
+
   if (!ada || tenang) { window.setelahBuka = () => {}; window.amplopTerbuka = () => {}; window.ucapanBaru = () => {}; return; }
   gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin);
 
