@@ -9,9 +9,11 @@ window.FLORA = (() => {
     blush: "#FBCDD0", oranye: "#D25E11", putih: "#F7F5EF", putih2: "#E9E4D8", emas: "#D2AC5A" };
   const el = (tag, at = {}, induk) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (induk) induk.appendChild(e); return e; };
   // Pembungkus: posisi di luar, isi di dalam (.pop) dengan pangkal di (0,0)
+  // Lapisan: luar (posisi) > ayun (goyang terus-menerus) > pop (animasi mekar). Pangkal semua di (0,0).
   const tempat = (induk, x, y, s, r, kelas) => {
     const luar = el("g", { transform: `translate(${x} ${y}) rotate(${r}) scale(${s})` }, induk);
-    return el("g", { class: "pop " + kelas }, luar);
+    const ayun = el("g", { class: "ayun " + kelas.split(" ")[0] }, luar);
+    return el("g", { class: "pop " + kelas }, ayun);
   };
 
   function lili(induk, x, y, s = 1, r = 0, garis = false) {

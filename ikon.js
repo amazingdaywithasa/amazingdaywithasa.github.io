@@ -1,7 +1,7 @@
 /*
   Ikon garis untuk tiap bagian undangan (digambar sendiri, 24x24).
   Garis utama memakai warna zaitun, kelas .aksen memakai oranye.
-  Logo bank berupa versi sederhana (wordmark) dengan warna merek.
+  Logo bank memakai berkas resmi dari Wikimedia Commons.
 */
 window.IKON = (() => {
   const hatiKecil = (x, y, s = 1) => `<path class="aksen" d="M${x} ${y + 3.6 * s}s${-3 * s} ${-1.8 * s} ${-3 * s} ${-3.6 * s}a${1.5 * s} ${1.5 * s} 0 0 1 ${3 * s} ${-.6 * s} ${1.5 * s} ${1.5 * s} 0 0 1 ${3 * s} ${.6 * s}c0 ${1.8 * s} ${-3 * s} ${3.6 * s} ${-3 * s} ${3.6 * s}z"/>`;
@@ -24,9 +24,10 @@ window.IKON = (() => {
     video: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle class="aksen" cx="12" cy="10" r="2.4"/><path d="M8.6 16c.8-1.6 2-2.3 3.4-2.3s2.6.7 3.4 2.3M10.5 19h3"/>'
   };
   const svg = (nama) => P[nama] ? `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[nama]}</svg>` : "";
+  // Logo resmi dari Wikimedia Commons (Public domain): Bank_Mandiri_logo_2016.svg, BANK_BRI_logo.svg
   const BANK = {
-    mandiri: '<svg class="logo-bank" viewBox="0 0 150 44" role="img" aria-label="Bank Mandiri"><text x="2" y="30" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="31" letter-spacing="-1" fill="#003D79">mandiri</text><path d="M110 12c9-9 25-11 37-4-10-3-22-1-31 6z" fill="#FFB700"/><path d="M112 17c8-6 20-7 30-2-9-1-18 1-26 5z" fill="#FFB700" opacity=".7"/></svg>',
-    bri: '<svg class="logo-bank" viewBox="0 0 142 44" role="img" aria-label="Bank BRI"><rect x="1" y="2" width="58" height="40" rx="7" fill="#00529C"/><text x="30" y="31" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="22" fill="#fff">BRI</text><text x="66" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15" fill="#00529C">Bank BRI</text></svg>'
+    mandiri: '<img class="logo-bank" src="assets/img/logo-mandiri.svg" alt="Bank Mandiri" width="137" height="40">',
+    bri: '<img class="logo-bank" src="assets/img/logo-bri.svg" alt="Bank BRI" width="168" height="40">'
   };
   return { svg, bank: (k) => BANK[k] || "" };
 })();

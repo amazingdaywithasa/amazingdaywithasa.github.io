@@ -54,17 +54,17 @@ window.UNDANGAN = {
   // Cerita bergambar. Foto sudah dipotong persegi dan disetarakan warnanya. ikon = nama ikon di ikon.js.
   cerita: [
     { waktu: "2019", judul: "Pertama Kali Bertemu", foto: "cerita-1.jpg", ikon: "kampus",
-      isi: "Jalan kami pertama kali bersinggungan di Teknik Industri ITS, Surabaya. Waktu itu kami hanya dua mahasiswa yang saling menyapa di sela jadwal kuliah, tanpa tahu perkenalan sederhana itu akan berlanjut sejauh ini." },
+      isi: "Kami pertama kali bertemu di Teknik Industri ITS, Surabaya, sebagai dua mahasiswa yang belum tahu ke mana perkenalan ini akan berlanjut." },
     { waktu: "2019 – 2023", judul: "Teman Dekat Selama Kuliah", foto: "cerita-2.jpg", ikon: "buku",
-      isi: "Empat tahun kami lewati sebagai teman dekat: mengerjakan tugas bersama, belajar menjelang ujian, lalu melepas penat bersama teman-teman. Saat pandemi Covid-19 memindahkan kuliah ke layar, kami tetap saling menemani lewat panggilan video hingga tiba di hari wisuda." },
+      isi: "Empat tahun menjadi teman belajar dan bermain, saling menemani dari masa pandemi Covid-19 hingga wisuda." },
     { waktu: "September 2023", judul: "Wisuda Bersama", foto: "cerita-3.jpg", ikon: "toga",
-      isi: "Kami mengenakan toga di hari yang sama. Satu babak selesai, dan kami saling memberi selamat sebagai sahabat yang sudah berjuang berdampingan sejak awal kuliah." },
+      isi: "Kami mengenakan toga di hari yang sama dan menutup masa kuliah sebagai sahabat." },
     { waktu: "2 Agustus 2025", judul: "Awal Mula Jadian", foto: "cerita-4.jpg", ikon: "hati",
-      isi: "Setelah bertahun-tahun bersahabat, kami memutuskan untuk melangkah bersama, walaupun saat itu terpisah jarak Jakarta – Bandung. Kami tahu jalannya tidak selalu mudah, dan kami tetap memilih untuk mencobanya." },
+      isi: "Kami memutuskan untuk melangkah bersama, walaupun terpisah jarak Jakarta – Bandung." },
     { waktu: "2025 – 2026", judul: "Menjalani LDR", foto: "cerita-5.jpg", ikon: "video",
-      isi: "Setiap dua minggu sekali, salah satu dari kami menempuh perjalanan Bandung – Jakarta, bergantian. Di antara pertemuan, panggilan video menjadi tempat kami bercerita tentang hari masing-masing. Dari jarak itu kami belajar sabar dan saling percaya." },
+      isi: "Dua minggu sekali bergantian menempuh Bandung – Jakarta. Dari jarak itu kami belajar sabar dan saling percaya." },
     { waktu: "16 Agustus 2026", judul: "Lamaran", foto: "cerita-6.jpg", ikon: "cincin",
-      isi: "Amrizal bersama keluarga datang ke Kediri untuk menyampaikan niat baiknya kepada keluarga Asa. Niat itu diterima, dan sejak hari itu kami mulai menyiapkan hari yang kini ingin kami bagikan bersama Anda." }
+      isi: "Amrizal dan keluarga datang ke Kediri menyampaikan niat baiknya, dan kami mulai menyiapkan hari ini." }
   ],
 
   galeri: [

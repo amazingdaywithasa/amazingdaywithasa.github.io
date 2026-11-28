@@ -47,6 +47,10 @@
     } catch (e) { return null; }
   };
 
+  // Simpan titik pangkal tiap lapisan goyang sebelum animasi mekar mengecilkan isinya
+  const asal = (g) => { try { const b = g.getBBox(); return b.width ? `${(-b.x / b.width) * 100}% ${(-b.y / b.height) * 100}%` : "50% 100%"; } catch (e) { return "50% 100%"; } };
+  $$(".ayun, g.rangkaian").forEach((g) => { g.dataset.asal = asal(g); });
+
   if (!ada || tenang) { window.setelahBuka = () => {}; window.amplopTerbuka = () => {}; window.ucapanBaru = () => {}; return; }
   gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin);
 
@@ -75,11 +79,25 @@
     .from($$(".garis", svg), { drawSVG: 0, duration: durasi, ease: "power2.inOut", stagger: .03 })
     .from($$("ellipse", svg), { scale: 0, transformOrigin: "50% 50%", duration: .4, stagger: .01 }, "-=.6");
 
+  // Bunga dan daun bergoyang pelan seperti tertiup angin (daun lebih lentur dari bunga)
+  const goyangan = new Map();
+  function goyang(svg) {
+    if (goyangan.has(svg)) return goyangan.get(svg);
+    const tw = $$(".ayun", svg).map((g) => {
+      const a = g.classList.contains("daun") ? gsap.utils.random(3, 7) : gsap.utils.random(2, 4.5);
+      gsap.set(g, { transformOrigin: g.dataset.asal || "50% 100%", rotation: -a });
+      return gsap.to(g, { rotation: a, duration: gsap.utils.random(2.2, 4), ease: "sine.inOut", repeat: -1, yoyo: true, delay: gsap.utils.random(0, 1.2) });
+    });
+    goyangan.set(svg, tw);
+    return tw;
+  }
+
   // 2. COVER: lili tergambar, monogram, nama
   let hujanCover = null;
   const animasiCover = () => {
     $$("#cover svg.lili").forEach((s, i) => gambarLili(s, 2.8, i * .4));
     $$("#cover svg.rangkai").forEach((s, i) => mekar(s, .6 + i * .5));
+    $$("#cover svg.rangkai, #cover svg.lili").forEach((s) => goyang(s));
     const tl = gsap.timeline({ delay: .3 });
     tl.from("#cover .mono-a1", { y: 40, opacity: 0, duration: 1, ease: "power3.out" })
       .from("#cover .mono-a2", { x: 30, y: 30, opacity: 0, duration: 1, ease: "power3.out" }, "-=.7")
@@ -94,7 +112,10 @@
     hujanCover = pelanSakura("#hujanCover");
   };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(animasiCover);
-  window.sebelumTutupCover = () => { try { if (hujanCover) hujanCover.stop(); } catch (e) {} };
+  window.sebelumTutupCover = () => {
+    try { if (hujanCover) hujanCover.stop(); } catch (e) {}
+    goyangan.forEach((tw, svg) => { if (svg.closest("#cover")) { tw.forEach((t) => t.kill()); goyangan.delete(svg); } });
+  };
 
   // 3. Setelah undangan dibuka
   window.setelahBuka = () => {
@@ -105,6 +126,28 @@
       gsap.ticker.lagSmoothing(0);
     } catch (e) {}
     gsap.to("#progres", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: .3 } });
+
+    // Bunga hidup saat di-scroll:
+    // a) bergoyang terus selama terlihat di layar (dijeda saat di luar layar agar ringan)
+    // b) rangkaian condong dan bergeser pelan mengikuti posisi scroll
+    // c) melengkung sesaat seperti tertiup angin saat scroll cepat
+    const rkUtama = [];
+    $$("main svg.rangkai, main svg.rk-profil, main svg.rk-kartu, main svg.lili").forEach((svg) => {
+      const tw = goyang(svg); tw.forEach((t) => t.pause());
+      ScrollTrigger.create({ trigger: svg, start: "top bottom", end: "bottom top",
+        onToggle: (st) => tw.forEach((t) => (st.isActive ? t.play() : t.pause())) });
+      $$(":scope > g.rangkaian", svg).forEach((rk, i) => {
+        const r0 = gsap.getProperty(rk, "rotation"), y0 = gsap.getProperty(rk, "y"), arah = i % 2 ? -1 : 1;
+        gsap.set(rk, { transformOrigin: rk.dataset.asal || "50% 100%" });
+        gsap.fromTo(rk, { rotation: r0 - 6 * arah, y: y0 + 10 }, { rotation: r0 + 6 * arah, y: y0 - 10, ease: "none",
+          scrollTrigger: { trigger: svg, start: "top bottom", end: "bottom top", scrub: 1.2 } });
+        rkUtama.push(gsap.quickTo(rk, "skewX", { duration: 1, ease: "power3.out" }));
+      });
+    });
+    if (window.lenis) window.lenis.on("scroll", (l) => {
+      const k = gsap.utils.clamp(-10, 10, -(l.velocity || 0) * .35);
+      rkUtama.forEach((q, i) => q(i % 2 ? k * .8 : k));
+    });
 
     // Sambutan: foto zoom pelan, rangkaian mekar dari dua sudut
     gsap.fromTo(".foto-sambutan", { scale: 1.15 }, { scale: 1, duration: 3, ease: "power2.out" });

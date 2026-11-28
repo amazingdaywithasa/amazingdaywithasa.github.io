@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;background:var(--gading)}
+html{background:var(--gading)}
 body{margin:0;color:var(--tua);font:18px/1.7 Lato,system-ui,sans-serif;overflow-x:clip;background:var(--gading)}
 body.terkunci{overflow:hidden;height:100vh}
 img{max-width:100%;display:block}
@@ -232,4 +232,4 @@ footer{text-align:center;font-size:15px;color:rgba(251,248,242,.8);padding:24px 
 #progres{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--emas),var(--oranye),var(--pink));transform:scaleX(0);transform-origin:0 50%;z-index:45}
 .huruf{display:inline-block;will-change:transform}
 
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.musik.main svg{animation:none}.hujan,#progres{display:none}}
+@media (prefers-reduced-motion:reduce){.musik.main svg{animation:none}.hujan,#progres{display:none}}
