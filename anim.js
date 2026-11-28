@@ -8,7 +8,8 @@
 (() => {
   const F = window.FLORA;
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ?gerak=kurang meniru HP dengan pengaturan "kurangi gerakan" (untuk pengujian)
+  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]gerak=kurang\b/.test(location.search);
   const ada = typeof gsap !== "undefined";
 
   // 1. Gambar semua ilustrasi (juga untuk mode tanpa animasi)
@@ -63,8 +64,8 @@
       const g = document.querySelector("main .angin") || document.querySelector(".angin");
       const rot = g && ada ? (+gsap.getProperty(g, "rotation")).toFixed(1) : "-";
       kotak.textContent = [
-        "versi anim: 5",
-        "kurangi gerakan (reduce motion): " + (tenang ? "YA -> animasi dimatikan" : "tidak"),
+        "versi anim: 6",
+        "kurangi gerakan (reduce motion): " + (tenang ? "YA -> mode lembut (bunga goyang pelan)" : "tidak"),
         "GSAP: " + (ada ? gsap.version : "TIDAK TERMUAT"),
         "frame/detik: " + fps,
         "lapisan angin: " + document.querySelectorAll(".angin").length + ", rotasi sekarang: " + rot + "°",
@@ -75,7 +76,17 @@
     setInterval(tulis, 500); tulis();
   }
 
-  if (!ada || tenang) { window.setelahBuka = () => {}; window.amplopTerbuka = () => {}; window.ucapanBaru = () => {}; return; }
+  if (!ada || tenang) {
+    window.setelahBuka = () => {}; window.amplopTerbuka = () => {}; window.ucapanBaru = () => {};
+    // Mode lembut untuk HP dengan "kurangi gerakan" (mis. hemat baterai): hanya rangkaian bunga
+    // yang bergoyang pelan dan kecil. Tanpa efek scroll, parallax, kelopak jatuh, atau teks melayang.
+    if (ada) $$(".angin").forEach((g, i) => {
+      const a = 2.5 + (i % 3) * .5, arah = i % 2 ? -1 : 1;
+      gsap.set(g, { transformOrigin: g.dataset.asal || "50% 100%", rotation: -a * arah });
+      gsap.to(g, { rotation: a * arah, duration: 4 + (i % 4) * .5, ease: "sine.inOut", repeat: -1, yoyo: true });
+    });
+    return;
+  }
   gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin);
 
   // Titik pangkal (0,0) tiap elemen .pop sebagai pusat mekar

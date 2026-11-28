@@ -1,7 +1,7 @@
 {
   const D = window.UNDANGAN || {};
   const $ = (s) => document.querySelector(s);
-  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]gerak=kurang\b/.test(location.search);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const zonaIANA = { WIB: "Asia/Jakarta", WITA: "Asia/Makassar", WIT: "Asia/Jayapura" };
   const tz = (z) => zonaIANA[z] || "Asia/Jakarta";
