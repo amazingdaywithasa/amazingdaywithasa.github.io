@@ -144,37 +144,64 @@
     setTimeout(() => { b.textContent = asli; b.classList.remove("tersalin"); }, 1800);
   });
 
-  // Musik
-  let lagu = null;
+  // Musik: lagu pembuka (ukulele) di cover, lalu berganti ke lagu utama saat undangan dibuka.
+  // Browser HP tidak mengizinkan suara sebelum tamu menyentuh layar. Karena itu lagu pembuka
+  // dicoba diputar langsung, dan bila ditolak, mulai pada sentuhan/ketukan pertama di halaman.
   const tMusik = $("#tombolMusik");
-  let laguSiap = false;
-  if (D.musik && typeof Howl !== "undefined") {
-    if (location.protocol === "file:") siapkanLagu(); // dibuka langsung dari folder
-    else fetch(D.musik, { method: "HEAD" }).then((r) => { if (r.ok) siapkanLagu(); }).catch(() => {});
+  const adaHowler = typeof Howl !== "undefined";
+  let aktif = null;        // lagu yang sedang dipakai
+  let dimatikan = false;   // tamu sengaja mematikan musik
+  const buatLagu = (src, volume) => (adaHowler && src ? new Howl({ src: [src], loop: true, html5: true, volume,
+    onplay: () => { tMusik.hidden = false; tMusik.classList.add("main"); },
+    onpause: () => tMusik.classList.remove("main"),
+    onstop: () => tMusik.classList.remove("main"),
+    onplayerror: function () { this._minta = false; } }) : null);
+  const putar = (h) => {
+    if (!h || dimatikan || h.playing() || h._minta) return;
+    h._minta = true; h.once("play", () => { h._minta = false; }); h.play();
+  };
+  if (D.kreditLagu) $("#kreditLagu").textContent = D.kreditLagu;
+  const pembuka = buatLagu(D.musikPembuka, .6);
+  aktif = pembuka;
+  if (pembuka) {
+    putar(pembuka);
+    const sentuhPertama = (e) => {
+      if (e.target.closest && e.target.closest("#tombolMusik, #bukaUndangan")) return;
+      putar(aktif);
+      ["click", "touchend", "keydown"].forEach((ev) => removeEventListener(ev, sentuhPertama, true));
+    };
+    ["click", "touchend", "keydown"].forEach((ev) => addEventListener(ev, sentuhPertama, true));
   }
-  function siapkanLagu() {
-    laguSiap = true;
-    if (D.kreditLagu) $("#kreditLagu").textContent = "Lagu: " + D.kreditLagu;
-    lagu = new Howl({ src: [D.musik], loop: true, html5: true, volume: 0.7,
-      onloaderror: () => { lagu = null; tMusik.hidden = true; },
-      onplay: () => { tMusik.classList.add("main"); tMusik.classList.remove("jeda"); },
-      onpause: () => { tMusik.classList.remove("main"); tMusik.classList.add("jeda"); } });
-    tMusik.addEventListener("click", () => { if (lagu) lagu.playing() ? lagu.pause() : lagu.play(); });
-  }
+  tMusik.addEventListener("click", () => {
+    if (!aktif) return;
+    if (aktif.playing()) { dimatikan = true; aktif.pause(); } else { dimatikan = false; putar(aktif); }
+  });
 
-  // Buka undangan
+  // Buka undangan: lagu berganti, konfeti, cover bergeser ke atas (ringan, memakai GPU)
   $("#bukaUndangan").addEventListener("click", (e) => {
     e.currentTarget.disabled = true;
-    if (lagu && laguSiap) { try { lagu.play(); tMusik.hidden = false; } catch (e) {} }
+    if (adaHowler && D.musik) {
+      if (pembuka) {
+        if (pembuka.playing()) { pembuka.fade(pembuka.volume(), 0, 900); setTimeout(() => pembuka.stop(), 950); }
+        else pembuka.stop();
+      }
+      aktif = buatLagu(D.musik, 0);
+      if (!dimatikan) { aktif.play(); aktif.fade(0, .7, 1800); }
+    }
     const tutup = () => {
       const c = $("#cover"); if (!c) return;
       c.remove(); document.body.classList.remove("terkunci");
       if (window.setelahBuka) window.setelahBuka();
     };
-    if (!tenang && tembak) tembak({ particleCount: 140, spread: 90, origin: { y: 0.75 }, colors: ["#fbf8f2", "#e3c47c", "#fbcdd0", "#e45283", "#d25e11", "#a9b96a"] });
     if (window.sebelumTutupCover) window.sebelumTutupCover();
-    if (!tenang && typeof gsap !== "undefined") gsap.timeline({ onComplete: tutup }).to(".cover-isi", { y: -40, opacity: 0, duration: .5, ease: "power2.in" }).to("#cover", { clipPath: "inset(0 0 100% 0)", duration: 1.2, ease: "power4.inOut" }, "-=.1");
-    else tutup();
+    if (window.bukaMulai) window.bukaMulai();
+    if (!tenang && tembak) setTimeout(() => tembak({ particleCount: 80, spread: 80, ticks: 170, origin: { y: 0.7 }, colors: ["#fbf8f2", "#e3c47c", "#fbcdd0", "#e45283", "#d25e11", "#a9b96a"] }), 120);
+    if (typeof gsap !== "undefined") {
+      gsap.set("#cover", { willChange: "transform" });
+      gsap.timeline({ onComplete: tutup })
+        .to(".cover-isi", { y: -30, opacity: 0, duration: .45, ease: "power2.in" })
+        .to("#cover", { yPercent: -100, duration: tenang ? .8 : 1, ease: "power3.inOut", force3D: true }, "-=.15");
+    } else tutup();
   });
 
   // RSVP

@@ -226,7 +226,7 @@ main{max-width:640px;margin:0 auto;background:var(--gading);box-shadow:0 0 50px 
 .hashtag{font:700 15px Lato,sans-serif;letter-spacing:.14em;color:var(--emas);margin:18px 0 0}
 footer{text-align:center;font-size:15px;color:rgba(251,248,242,.8);padding:24px 16px 96px;background:var(--tua)}
 
-.musik{position:fixed;right:20px;bottom:20px;z-index:40;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--emas);background:var(--zaitun);color:var(--emas);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(47,58,13,.35)}
+.musik{position:fixed;right:20px;bottom:20px;z-index:60;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--emas);background:var(--zaitun);color:var(--emas);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(47,58,13,.35)}
 .musik.main svg{animation:putar 3s linear infinite}
 @keyframes putar{to{transform:rotate(360deg)}}
 #progres{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--emas),var(--oranye),var(--pink));transform:scaleX(0);transform-origin:0 50%;z-index:45}
