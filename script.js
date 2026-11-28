@@ -1,0 +1,265 @@
+{
+  const D = window.UNDANGAN || {};
+  const $ = (s) => document.querySelector(s);
+  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const zonaIANA = { WIB: "Asia/Jakarta", WITA: "Asia/Makassar", WIT: "Asia/Jayapura" };
+  const tz = (z) => zonaIANA[z] || "Asia/Jakarta";
+  const fmtTanggal = (iso, z, opsi) => new Intl.DateTimeFormat("id-ID", { timeZone: tz(z), ...opsi }).format(new Date(iso)).replace("Minggu", (window.UNDANGAN || {}).namaHariMinggu || "Minggu");
+  const zonaUtama = (D.acara && D.acara[0] && D.acara[0].zona) || "WIB";
+
+  // Isi teks sederhana
+  document.querySelectorAll("[data-isi]").forEach((el) => {
+    const v = el.dataset.isi.split(".").reduce((o, k) => (o ? o[k] : undefined), D);
+    if (v) el.textContent = v;
+  });
+
+  // Nama tamu dari ?to=
+  const tamu = (new URLSearchParams(location.search).get("to") || "").trim().slice(0, 60);
+  if (tamu) { $("#namaTamu").textContent = tamu; $("#fNama").value = tamu; }
+
+  // Tanggal dan tempat
+  if (D.tanggalUtama) {
+    const panjang = fmtTanggal(D.tanggalUtama, zonaUtama, { day: "numeric", month: "long", year: "numeric" });
+    const hari = fmtTanggal(D.tanggalUtama, zonaUtama, { weekday: "long" });
+    const tempat = D.tempatSingkat || (D.acara && D.acara[0] && D.acara[0].tempat) || "";
+    $("#lokasiCover").textContent = (tempat ? tempat + " · " : "") + panjang;
+    $("#tglPanel").textContent = hari + ", " + panjang;
+    $("#tglSambutan").textContent = hari + ", " + panjang;
+  }
+
+  // Hitung mundur
+  const target = new Date(D.tanggalUtama || Date.now()).getTime();
+  const isi2 = (n) => String(n).padStart(2, "0");
+  const detak = () => {
+    const s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    $("#hHari").textContent = Math.floor(s / 86400);
+    $("#hJam").textContent = isi2(Math.floor((s % 86400) / 3600));
+    $("#hMenit").textContent = isi2(Math.floor((s % 3600) / 60));
+    $("#hDetik").textContent = isi2(s % 60);
+    if (s === 0) { $("#hitung").hidden = true; $("#selesaiHitung").hidden = false; return false; }
+    return true;
+  };
+  if (detak()) { const iv = setInterval(() => { if (!detak()) clearInterval(iv); }, 1000); }
+
+  // Ikon tiap bagian
+  const ikon = (n) => (window.IKON ? IKON.svg(n) : "");
+  document.querySelectorAll("[data-ikon]").forEach((el) => { el.innerHTML = ikon(el.dataset.ikon); });
+
+  // Profil mempelai
+  const ikonIG = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>';
+  const profil = (p) => p ? `
+    <div class="bingkai-wrap"><div class="bingkai"><img src="${esc(p.foto)}" alt="Foto ${esc(p.lengkap)}" loading="lazy"></div>
+      <svg class="rk-profil" viewBox="-130 -170 260 190" aria-hidden="true"></svg></div>
+    <h3>${esc(p.panggilan)}</h3>
+    <p class="lengkap">${esc(p.lengkap)}</p>
+    <span class="pemisah" aria-hidden="true"></span>
+    <p class="ortu">${esc(p.keterangan)}<br><b>${esc(p.orangTua)}</b></p>
+    ${p.instagram ? `<a class="ig" href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">${ikonIG}@${esc(p.instagram)}</a>` : ""}` : "";
+  $("#profilWanita").innerHTML = profil(D.wanita);
+  $("#profilPria").innerHTML = profil(D.pria);
+
+  // Acara
+  const gcal = (a) => {
+    const f = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const q = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `${a.nama} ${D.wanita?.panggilan || ""} & ${D.pria?.panggilan || ""}`,
+      dates: `${f(a.mulai)}/${f(a.selesai || a.mulai)}`,
+      location: `${a.tempat}, ${a.alamat}`,
+      details: "Undangan pernikahan " + (D.wanita?.lengkap || "") + " & " + (D.pria?.lengkap || "")
+    });
+    return "https://calendar.google.com/calendar/render?" + q.toString();
+  };
+  const aman = (u) => /^https:\/\//.test(u || "") ? u : "#";
+  $("#daftarAcara").innerHTML = (D.acara || []).map((a, i) => `
+    <article class="kartu" data-anim>
+      <span class="ikon ikon-kecil">${ikon(a.ikon || (i ? "resepsi" : "akad"))}</span>
+      <h3>${esc(a.nama)}</h3>
+      <p class="hari">${esc(fmtTanggal(a.mulai, a.zona, { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</p>
+      <svg class="rk-kartu" viewBox="-130 -170 260 190" aria-hidden="true"></svg>
+      <p class="jam">${a.jamPasti === false ? "Jam akan dikonfirmasi" : esc(fmtTanggal(a.mulai, a.zona, { hour: "2-digit", minute: "2-digit" })) + (a.selesai ? " – " + esc(fmtTanggal(a.selesai, a.zona, { hour: "2-digit", minute: "2-digit" })) : " – selesai") + " " + esc(a.zona || "WIB")}</p>
+      <p class="tempat"><span class="ikon-inline">${ikon("lokasi")}</span>${esc(a.tempat)}</p>
+      <p class="alamat">${esc(a.alamat)}</p>
+      <div class="aksi">
+        <a class="tombol kecil-t" href="${esc(aman(a.maps))}" target="_blank" rel="noopener">Buka Google Maps</a>
+        <a class="tombol garis kecil-t" href="${esc(gcal(a))}" target="_blank" rel="noopener">Simpan ke Kalender</a>
+      </div>
+    </article>`).join("");
+
+  // Cerita bergambar
+  const gaya = (c) => [c.rasio ? `--rasio:${c.rasio}` : "", c.posisi ? `object-position:${c.posisi}` : ""];
+  if (!D.cerita || !D.cerita.length) $("#bagianCerita").hidden = true;
+  else $("#daftarCerita").innerHTML = D.cerita.map((c, i) => {
+    const [r, p] = gaya(c);
+    const foto = c.foto ? `<a class="foto-cerita glightbox" href="assets/img/${esc(c.foto)}" data-gallery="cerita" style="${esc(r)}" aria-label="Perbesar foto ${esc(c.judul)}">
+      <img src="assets/img/${esc(c.foto)}" alt="${esc(c.judul)}" loading="lazy" style="${esc(p)}"></a>` : "";
+    return `<li data-anim><span class="tanda">${ikon(c.ikon || "hati")}</span><span class="w">${esc(c.waktu)}</span><h3>${esc(c.judul)}</h3>${foto}<p>${esc(c.isi)}</p></li>`;
+  }).join("");
+
+  // Galeri
+  $("#galeri").innerHTML = (D.galeri || []).map((g, i) => `
+    <div class="swiper-slide"><a class="glightbox" href="assets/img/${esc(g)}" data-gallery="galeri" aria-label="Foto ${i + 1}">
+      <img src="assets/img/${esc(g)}" alt="Foto ${i + 1} Asa dan Amrizal" loading="lazy"></a></div>`).join("");
+  try {
+    new Swiper(".swiper", { effect: tenang ? "slide" : "cards", cardsEffect: { perSlideOffset: 9, perSlideRotate: 3, slideShadows: false },
+      grabCursor: true, autoplay: tenang ? false : { delay: 3200, disableOnInteraction: true } });
+  } catch (e) {}
+  try { GLightbox({ selector: ".glightbox", touchNavigation: true, loop: true }); } catch (e) {}
+
+  // Amplop
+  if (!D.rekening || !D.rekening.length) { if (!D.alamatKado) $("#bagianAmplop").hidden = true; }
+  $("#daftarRekening").innerHTML = (D.rekening || []).map((r, i) => `
+    <div class="kartu">
+      ${r.logo && window.IKON ? `<div class="logo-wrap">${IKON.bank(r.logo)}</div>` : `<p class="bank">${esc(r.bank)}</p>`}
+      <p class="nomor" id="rek${i}">${esc(r.nomor)}</p>
+      <p class="an">a.n. ${esc(r.atasNama)}</p>
+      <button class="tombol kecil-t salin" data-salin-dari="rek${i}">Salin nomor</button>
+    </div>`).join("");
+  if (D.alamatKado) { $("#kartuKado").hidden = false; $("#alamatKado").textContent = D.alamatKado; }
+  const tAmplop = $("#bukaAmplop"), isiAmplop = $("#isiAmplop");
+  tAmplop.addEventListener("click", () => {
+    const buka = isiAmplop.hidden;
+    isiAmplop.hidden = !buka;
+    tAmplop.setAttribute("aria-expanded", String(buka));
+    tAmplop.lastChild.textContent = buka ? " Tutup Amplop" : " Buka Amplop";
+    if (buka && window.amplopTerbuka) window.amplopTerbuka(isiAmplop);
+  });
+  const salin = async (teks) => {
+    try { await navigator.clipboard.writeText(teks); return true; } catch (e) {
+      const t = document.createElement("textarea"); t.value = teks; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} t.remove(); return ok;
+    }
+  };
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest(".salin"); if (!b) return;
+    const sumber = document.getElementById(b.dataset.salinDari); if (!sumber) return;
+    const asli = b.textContent;
+    const ok = await salin(sumber.textContent.replace(/\s+/g, b.dataset.salinDari.startsWith("rek") ? "" : " ").trim());
+    b.textContent = ok ? "Tersalin" : "Gagal menyalin"; b.classList.add("tersalin");
+    setTimeout(() => { b.textContent = asli; b.classList.remove("tersalin"); }, 1800);
+  });
+
+  // Musik
+  let lagu = null;
+  const tMusik = $("#tombolMusik");
+  let laguSiap = false;
+  if (D.musik && typeof Howl !== "undefined") {
+    if (location.protocol === "file:") siapkanLagu(); // dibuka langsung dari folder
+    else fetch(D.musik, { method: "HEAD" }).then((r) => { if (r.ok) siapkanLagu(); }).catch(() => {});
+  }
+  function siapkanLagu() {
+    laguSiap = true;
+    if (D.kreditLagu) $("#kreditLagu").textContent = "Lagu: " + D.kreditLagu;
+    lagu = new Howl({ src: [D.musik], loop: true, html5: true, volume: 0.7,
+      onloaderror: () => { lagu = null; tMusik.hidden = true; },
+      onplay: () => { tMusik.classList.add("main"); tMusik.classList.remove("jeda"); },
+      onpause: () => { tMusik.classList.remove("main"); tMusik.classList.add("jeda"); } });
+    tMusik.addEventListener("click", () => { if (lagu) lagu.playing() ? lagu.pause() : lagu.play(); });
+  }
+
+  // Buka undangan
+  $("#bukaUndangan").addEventListener("click", (e) => {
+    e.currentTarget.disabled = true;
+    if (lagu && laguSiap) { try { lagu.play(); tMusik.hidden = false; } catch (e) {} }
+    const tutup = () => {
+      const c = $("#cover"); if (!c) return;
+      c.remove(); document.body.classList.remove("terkunci");
+      if (window.setelahBuka) window.setelahBuka();
+    };
+    if (!tenang && typeof confetti === "function") confetti({ particleCount: 140, spread: 90, origin: { y: 0.75 }, colors: ["#fbf8f2", "#e3c47c", "#fbcdd0", "#e45283", "#d25e11", "#a9b96a"] });
+    if (window.sebelumTutupCover) window.sebelumTutupCover();
+    if (!tenang && typeof gsap !== "undefined") gsap.timeline({ onComplete: tutup }).to(".cover-isi", { y: -40, opacity: 0, duration: .5, ease: "power2.in" }).to("#cover", { clipPath: "inset(0 0 100% 0)", duration: 1.2, ease: "power4.inOut" }, "-=.1");
+    else tutup();
+  });
+
+  // RSVP
+  const maks = Math.max(1, Number(D.maksTamu) || 2);
+  $("#fJumlah").innerHTML = Array.from({ length: maks }, (_, i) => `<option value="${i + 1}">${i + 1} orang</option>`).join("");
+  const pesan = $("#pesanRsvp");
+  const formR = $("#formRsvp");
+  formR.addEventListener("change", (e) => { if (e.target.name === "hadir") $("#grupJumlah").hidden = e.target.value !== "Hadir"; });
+  if (D.batasRSVP) {
+    $("#batasRsvp").textContent = fmtTanggal(D.batasRSVP, zonaUtama, { day: "numeric", month: "long", year: "numeric" });
+    if (Date.now() > new Date(D.batasRSVP).getTime()) {
+      formR.querySelectorAll("input,select,textarea,button").forEach((el) => { el.disabled = true; });
+      pesan.textContent = "Konfirmasi kehadiran sudah ditutup. Terima kasih.";
+    }
+  }
+  if (D.hashtag) $("#hashtag").textContent = D.hashtag;
+
+  // Daftar ucapan: nama, kehadiran, waktu, dan pesan tiap tamu
+  const KUNCI_LOKAL = "ucapan-asa-amrizal";
+  const bacaLokal = () => { try { return JSON.parse(localStorage.getItem(KUNCI_LOKAL) || "[]"); } catch (e) { return []; } };
+  const simpanLokal = (r) => { try { localStorage.setItem(KUNCI_LOKAL, JSON.stringify([r, ...bacaLokal()].slice(0, 20))); } catch (e) {} };
+  const lalu = (w) => {
+    const t = new Date(w).getTime(); if (!t) return "";
+    const d = Math.max(0, (Date.now() - t) / 1000);
+    if (d < 60) return "baru saja";
+    if (d < 3600) return Math.floor(d / 60) + " menit lalu";
+    if (d < 86400) return Math.floor(d / 3600) + " jam lalu";
+    if (d < 86400 * 7) return Math.floor(d / 86400) + " hari lalu";
+    return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(t));
+  };
+  let dariServer = [];
+  const tampilUcapan = () => {
+    const kunci = (r) => (r.nama + "|" + (r.ucapan || "")).toLowerCase();
+    const ada = new Set(dariServer.map(kunci));
+    const daftar = [...bacaLokal().filter((r) => !ada.has(kunci(r))), ...dariServer].filter((r) => r && r.nama);
+    $("#bagianUcapan").hidden = !daftar.length;
+    $("#jumlahUcapan").textContent = daftar.length ? `(${daftar.length})` : "";
+    const ul = $("#daftarUcapan"); ul.textContent = "";
+    daftar.forEach((r) => {
+      const li = document.createElement("li");
+      const av = document.createElement("span"); av.className = "inisial"; av.setAttribute("aria-hidden", "true");
+      av.textContent = String(r.nama).trim().split(/\s+/).slice(0, 2).map((k) => k[0] || "").join("").toUpperCase();
+      const isi = document.createElement("div");
+      const atas = document.createElement("p"); atas.className = "siapa";
+      const nm = document.createElement("b"); nm.textContent = r.nama; atas.appendChild(nm);
+      if (r.hadir) { const s = document.createElement("span"); s.className = "status" + (r.hadir === "Hadir" ? " hadir" : ""); s.textContent = r.hadir; atas.appendChild(s); }
+      isi.appendChild(atas);
+      if (r.waktu) { const w = document.createElement("p"); w.className = "waktu"; w.textContent = lalu(r.waktu); isi.appendChild(w); }
+      if (r.ucapan) { const t = document.createElement("p"); t.className = "teks"; t.textContent = r.ucapan; isi.appendChild(t); }
+      li.append(av, isi); ul.appendChild(li);
+    });
+  };
+  const muatUcapan = () => {
+    tampilUcapan();
+    if (!D.RSVP_ENDPOINT) return Promise.resolve();
+    return fetch(D.RSVP_ENDPOINT + "?aksi=daftar").then((r) => r.json()).then((j) => { dariServer = j.data || []; tampilUcapan(); }).catch(() => {});
+  };
+  muatUcapan();
+
+  formR.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const data = { nama: f.nama.value.trim(), hadir: f.hadir.value, jumlah: f.hadir.value === "Hadir" ? f.jumlah.value : "0", ucapan: f.ucapan.value.trim() };
+    pesan.classList.remove("galat");
+    if (!data.nama) { pesan.textContent = "Mohon isi nama Anda."; pesan.classList.add("galat"); f.nama.focus(); return; }
+    const tombol = $("#kirimRsvp"); tombol.disabled = true; pesan.textContent = "Mengirim…";
+    try {
+      if (D.RSVP_ENDPOINT) {
+        const r = await fetch(D.RSVP_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.pesan || "gagal");
+        pesan.textContent = "Terima kasih, konfirmasi dan doa Anda sudah kami terima.";
+      } else if (D.whatsappRSVP) {
+        const teks = `RSVP Pernikahan ${D.wanita?.panggilan || ""} & ${D.pria?.panggilan || ""}\nNama: ${data.nama}\nKehadiran: ${data.hadir}\nJumlah: ${data.jumlah} orang\nUcapan: ${data.ucapan || "-"}`;
+        window.location.href = `https://wa.me/${encodeURIComponent(D.whatsappRSVP)}?text=${encodeURIComponent(teks)}`;
+        pesan.textContent = "Membuka WhatsApp…";
+      } else {
+        // Pratinjau tanpa Google Sheets: ucapan hanya tampil di perangkat ini
+        pesan.textContent = "Terima kasih, konfirmasi dan doa Anda sudah kami terima.";
+      }
+      simpanLokal({ nama: data.nama, hadir: data.hadir, ucapan: data.ucapan, waktu: new Date().toISOString() });
+      f.ucapan.value = "";
+      await muatUcapan();
+      const daftarEl = $("#bagianUcapan");
+      if (window.lenis) window.lenis.scrollTo(daftarEl, { offset: -40 }); else daftarEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.ucapanBaru) window.ucapanBaru();
+      if (!tenang && typeof confetti === "function") { let hati; try { hati = confetti.shapeFromPath({ path: "M167 72c19-38 37-52 69-52 42 0 72 31 72 74 0 67-71 109-141 177C97 203 26 161 26 94c0-43 30-74 72-74 32 0 50 14 69 52z" }); } catch (e2) {} confetti({ particleCount: 70, spread: 80, origin: { y: 0.8 }, scalar: 1.6, shapes: hati ? [hati] : undefined, colors: ["#e45283", "#fbcdd0", "#e3c47c", "#d25e11"] }); }
+    } catch (err) {
+      pesan.textContent = "Maaf, belum berhasil terkirim. Coba lagi sebentar lagi."; pesan.classList.add("galat");
+    } finally { tombol.disabled = false; }
+  });
+}

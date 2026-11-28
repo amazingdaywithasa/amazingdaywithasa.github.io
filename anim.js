@@ -1,0 +1,203 @@
+/*
+  Animasi undangan Asa & Amrizal
+  - GSAP 3.13 + ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin  github.com/greensock/GSAP
+  - Lenis (scroll halus)                                                github.com/darkroomengineering/lenis
+  - Sakura.js (kelopak berjatuhan)                                      github.com/jhammann/sakura
+  - canvas-confetti                                                     github.com/catdad/canvas-confetti
+*/
+(() => {
+  const F = window.FLORA;
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ada = typeof gsap !== "undefined";
+
+  // 1. Gambar semua ilustrasi (juga untuk mode tanpa animasi)
+  if (F) {
+    // Warna sementara: daun lebih gelap/terang agar terlihat di atas latar zaitun; garis lili zaitun di latar gading
+    const dengan = (ganti, fn) => { const asli = { ...F.W }; Object.assign(F.W, ganti); try { fn(); } finally { Object.assign(F.W, asli); } };
+    const DAUN_ZAITUN = { zaitun: "#2C3806", zaitun2: "#7E9238", zaitun3: "#A9B96A" };
+    $$("#cover svg.lili").forEach((s) => F.liliGaris(s, 10, 0, 1.25, 0));
+    dengan({ putih: "#495A0A" }, () => $$(".ayat svg.lili").forEach((s) => F.liliGaris(s, 10, 0, 1.25, 0)));
+    dengan(DAUN_ZAITUN, () => {
+      $$("#cover .rk-cover-ka").forEach((s) => F.rangkaian(s, 0, 0, 1.05, 0, 1));
+      $$("#cover .rk-cover-ki").forEach((s) => F.rangkaian(s, 0, 0, 1.15, 0, 0));
+      $$(".sambutan .rk-ki").forEach((s) => F.rangkaian(s, 0, 0, 1.1, 0, 0));
+      $$(".sambutan .rk-ka").forEach((s) => F.rangkaian(s, 0, 0, 1.05, 0, 1));
+      $$("svg.rk-lengkung").forEach((s) => {
+        const R = 175;
+        [-160, -125, -90, -55, -20].forEach((deg, i) => {
+          const a = deg * Math.PI / 180, x = Math.cos(a) * R, y = Math.sin(a) * R + 10;
+          F.rangkaian(s, x, y, i === 2 ? .6 : .52, deg + 90, i % 2);
+        });
+      });
+    });
+    $$("svg.rk-profil").forEach((s, i) => F.rangkaian(s, 0, 0, 1.1, 0, i % 2));
+    $$("svg.rk-kartu").forEach((s, i) => F.rangkaian(s, 0, 0, 1.2, 0, (i + 1) % 2));
+  }
+
+  const pelanSakura = (sel) => {
+    if (tenang || typeof Sakura === "undefined" || !document.querySelector(sel)) return null;
+    try {
+      return new Sakura(sel, { delay: 320, minSize: 9, maxSize: 15, fallSpeed: 1.1, colors: [
+        { gradientColorStart: "rgba(247,245,239,.95)", gradientColorEnd: "rgba(233,228,216,.95)", gradientColorDegree: 120 },
+        { gradientColorStart: "rgba(251,205,208,.95)", gradientColorEnd: "rgba(247,245,239,.9)", gradientColorDegree: 120 },
+        { gradientColorStart: "rgba(228,82,131,.85)", gradientColorEnd: "rgba(251,205,208,.85)", gradientColorDegree: 120 },
+        { gradientColorStart: "rgba(210,94,17,.8)", gradientColorEnd: "rgba(210,137,82,.85)", gradientColorDegree: 120 },
+        { gradientColorStart: "rgba(227,196,124,.9)", gradientColorEnd: "rgba(251,248,242,.9)", gradientColorDegree: 120 }] });
+    } catch (e) { return null; }
+  };
+
+  if (!ada || tenang) { window.setelahBuka = () => {}; window.amplopTerbuka = () => {}; window.ucapanBaru = () => {}; return; }
+  gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin);
+
+  // Titik pangkal (0,0) tiap elemen .pop sebagai pusat mekar
+  const pangkal = (g) => { try { const b = g.getBBox(); return `${(-b.x / b.width) * 100}% ${(-b.y / b.height) * 100}%`; } catch (e) { return "50% 100%"; } };
+  // Rangkaian bunga mekar: daun dulu, lalu bunga, kelopak satu per satu
+  function mekar(svg, jeda = 0) {
+    const tl = gsap.timeline({ delay: jeda });
+    const items = $$(".pop", svg);
+    const dauns = items.filter((g) => g.classList.contains("daun"));
+    const bungas = items.filter((g) => g.classList.contains("bunga"));
+    dauns.forEach((g, i) => tl.from(g, { scale: 0, rotation: i % 2 ? 25 : -25, transformOrigin: pangkal(g), duration: 1, ease: "back.out(1.6)" }, i * 0.07));
+    bungas.forEach((g, i) => {
+      const t = 0.35 + i * 0.09;
+      tl.from(g, { scale: 0, rotation: -35, transformOrigin: pangkal(g), duration: .9, ease: "back.out(2.2)" }, t);
+      const kl = $$(".kl", g);
+      if (kl.length > 2) tl.from(kl, { scale: .2, opacity: 0, transformOrigin: "50% 100%", duration: .6, ease: "back.out(2)", stagger: .025 }, t + .15);
+      if (g.classList.contains("kuncup")) {
+        const p = g.querySelector("path");
+        if (p) tl.from(p, { morphSVG: "M0 0 C 2 -20 2 -62 0 -84 C -2 -62 -2 -20 0 0Z", duration: .8, ease: "power2.out" }, t + .2);
+      }
+    });
+    return tl;
+  }
+  const gambarLili = (svg, durasi = 2.6, jeda = 0) => gsap.timeline({ delay: jeda })
+    .from($$(".garis", svg), { drawSVG: 0, duration: durasi, ease: "power2.inOut", stagger: .03 })
+    .from($$("ellipse", svg), { scale: 0, transformOrigin: "50% 50%", duration: .4, stagger: .01 }, "-=.6");
+
+  // 2. COVER: lili tergambar, monogram, nama
+  let hujanCover = null;
+  const animasiCover = () => {
+    $$("#cover svg.lili").forEach((s, i) => gambarLili(s, 2.8, i * .4));
+    $$("#cover svg.rangkai").forEach((s, i) => mekar(s, .6 + i * .5));
+    const tl = gsap.timeline({ delay: .3 });
+    tl.from("#cover .mono-a1", { y: 40, opacity: 0, duration: 1, ease: "power3.out" })
+      .from("#cover .mono-a2", { x: 30, y: 30, opacity: 0, duration: 1, ease: "power3.out" }, "-=.7")
+      .from("#cover .mono-ekor", { drawSVG: 0, duration: 1.2, ease: "power2.inOut" }, "-=.5")
+      .from(".judul-cover", { clipPath: "inset(-20px -60px 100% -20px)", duration: 1, ease: "power3.inOut", clearProps: "clipPath" }, "-=.8");
+    const nama = document.querySelector(".nama-cover");
+    if (nama) { const st = SplitText.create(nama, { type: "words,chars", charsClass: "huruf", mask: "chars" }); tl.from(st.chars, { yPercent: 110, duration: .9, ease: "power4.out", stagger: .045 }, "-=.6"); }
+    tl.from(".lokasi-cover", { opacity: 0, y: 12, duration: .7 }, "-=.3")
+      .from(".tamu", { opacity: 0, y: 20, duration: .7 }, "-=.3")
+      .from("#bukaUndangan", { scale: .6, opacity: 0, duration: .8, ease: "elastic.out(1, .6)" }, "-=.3")
+      .to("#bukaUndangan", { scale: 1.05, duration: .9, ease: "sine.inOut", repeat: -1, yoyo: true });
+    hujanCover = pelanSakura("#hujanCover");
+  };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(animasiCover);
+  window.sebelumTutupCover = () => { try { if (hujanCover) hujanCover.stop(); } catch (e) {} };
+
+  // 3. Setelah undangan dibuka
+  window.setelahBuka = () => {
+    try {
+      const lenis = window.lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((t) => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+    } catch (e) {}
+    gsap.to("#progres", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: .3 } });
+
+    // Sambutan: foto zoom pelan, rangkaian mekar dari dua sudut
+    gsap.fromTo(".foto-sambutan", { scale: 1.15 }, { scale: 1, duration: 3, ease: "power2.out" });
+    gsap.to(".foto-sambutan", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".sambutan", start: "top top", end: "bottom top", scrub: true } });
+    $$(".sambutan svg.rangkai").forEach((s, i) => mekar(s, .4 + i * .5));
+
+    // Nama besar: huruf naik dari balik garis
+    $$(".pisah-scroll").forEach((el) => {
+      const st = SplitText.create(el, { type: "words,chars", charsClass: "huruf", mask: "chars" });
+      gsap.from(st.chars, { yPercent: 110, duration: 1, ease: "power4.out", stagger: .05, scrollTrigger: { trigger: el, start: "top 88%" } });
+    });
+    gsap.from("#hitung > div", { y: 50, rotateX: -90, opacity: 0, duration: .9, ease: "back.out(1.8)", stagger: .12, transformPerspective: 600, delay: .6 });
+
+    // Lili garis di bagian ayat
+    $$(".ayat svg.lili").forEach((s) => gsap.timeline({ scrollTrigger: { trigger: ".ayat", start: "top 70%" } }).add(gambarLili(s, 2.4)));
+
+    // Label bagian: garis turun, judul muncul per huruf
+    $$(".label").forEach((lb) => {
+      const h = lb.querySelector("h2"); const st = SplitText.create(h, { type: "words,chars", mask: "chars" });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: lb, start: "top 88%" } });
+      tl.from(lb, { clipPath: "inset(-12px -12px 100% -12px)", duration: .8, ease: "power3.inOut", clearProps: "clipPath" })
+        .from(st.chars, { yPercent: 110, duration: .8, ease: "power4.out", stagger: .03 }, "-=.4");
+      lb.removeAttribute("data-anim");
+    });
+
+    // Profil: bingkai terbuka seperti tirai, bunga mekar di pangkal bingkai
+    $$(".profil").forEach((p) => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: p, start: "top 78%" } });
+      tl.from(p.querySelector(".bingkai"), { clipPath: "inset(100% 0% 0% 0% round 999px 999px 18px 18px)", duration: 1.3, ease: "power4.inOut", clearProps: "clipPath" })
+        .from(p.querySelector(".bingkai img"), { scale: 1.35, duration: 1.8, ease: "power3.out" }, "<")
+        .add(mekar(p.querySelector(".rk-profil")), "-=1")
+        .from(p.querySelectorAll("h3, .lengkap, .ortu, a"), { y: 26, opacity: 0, duration: .7, stagger: .1, ease: "power2.out" }, "-=1.2");
+    });
+    gsap.from(".dan-besar", { scale: 0, rotate: -120, opacity: 0, duration: 1.2, ease: "elastic.out(1, .5)", scrollTrigger: { trigger: ".dan-besar", start: "top 85%" } });
+
+    // Kartu acara: naik, lalu bunga kecil mekar di pojok
+    $$("#daftarAcara .kartu").forEach((k, i) => {
+      k.removeAttribute("data-anim");
+      const tl = gsap.timeline({ scrollTrigger: { trigger: k, start: "top 84%" } });
+      tl.from(k, { y: 80, rotate: i % 2 ? 3 : -3, opacity: 0, duration: 1, ease: "power3.out" });
+      const rk = k.querySelector(".rk-kartu"); if (rk) tl.add(mekar(rk), "-=.5");
+    });
+
+    // Cerita: garis tumbuh
+    const gw = document.getElementById("daftarCerita");
+    if (gw && gw.children.length) {
+      gsap.fromTo(gw, { "--tinggi": "0%" }, { "--tinggi": "100%", ease: "none", scrollTrigger: { trigger: gw, start: "top 75%", end: "bottom 60%", scrub: true } });
+      $$("#daftarCerita li").forEach((li, i) => {
+        li.removeAttribute("data-anim");
+        const tl = gsap.timeline({ scrollTrigger: { trigger: li, start: "top 84%" } });
+        tl.from(li.querySelector(".tanda"), { scale: 0, rotate: -90, duration: .7, ease: "back.out(2)" })
+          .from(li.querySelectorAll(".w, h3"), { x: 40, opacity: 0, duration: .7, stagger: .1, ease: "power3.out" }, "-=.4");
+        const f = li.querySelector(".foto-cerita");
+        if (f) tl.from(f, { y: 50, rotate: i % 2 ? 8 : -8, opacity: 0, duration: 1, ease: "back.out(1.4)" }, "-=.4")
+          .from(f.querySelector("img"), { clipPath: "inset(0 0 100% 0)", duration: 1, ease: "power3.inOut", clearProps: "clipPath" }, "<.1");
+        tl.from(li.querySelector("p"), { y: 20, opacity: 0, duration: .6 }, "-=.5");
+      });
+    }
+
+    // Ucapan baru: kartu teratas muncul
+    window.ucapanBaru = () => {
+      const li = document.querySelector("#daftarUcapan li"); if (!li) return;
+      gsap.from(li, { y: -20, scale: .95, opacity: 0, duration: .7, ease: "back.out(1.8)", delay: .3 });
+      ScrollTrigger.refresh();
+    };
+
+    // Amplop: kartu terbuka satu per satu
+    window.amplopTerbuka = (wadah) => {
+      gsap.from(wadah.querySelectorAll(".kartu"), { y: 40, rotateX: -60, opacity: 0, transformPerspective: 700, transformOrigin: "50% 0", duration: .8, stagger: .15, ease: "back.out(1.6)" });
+      ScrollTrigger.refresh();
+    };
+
+    // Penutup: lengkung bunga terbentuk satu per satu, monogram tergambar, kelopak turun
+    const lengkung = document.querySelector(".rk-lengkung");
+    if (lengkung) {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: ".penutup", start: "top 60%" } });
+      $$(".rangkaian", lengkung).forEach((r, i) => tl.add(mekar(r), i * .35));
+      tl.from(".penutup .mono-a1, .penutup .mono-a2", { opacity: 0, y: 20, duration: .8, stagger: .2 }, .6)
+        .from(".penutup .mono-ekor", { drawSVG: 0, duration: 1 }, 1.2);
+    }
+    gsap.fromTo(".foto-penutup", { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".penutup", start: "top bottom", end: "bottom top", scrub: true } });
+    let hujanPenutup = null;
+    ScrollTrigger.create({ trigger: ".penutup", start: "top 70%", end: "bottom top",
+      onEnter: () => { if (!hujanPenutup) hujanPenutup = pelanSakura("#hujanPenutup"); else hujanPenutup.start(); },
+      onEnterBack: () => { if (hujanPenutup) hujanPenutup.start(); },
+      onLeave: () => { if (hujanPenutup) hujanPenutup.stop(true); },
+      onLeaveBack: () => { if (hujanPenutup) hujanPenutup.stop(true); } });
+
+    // Elemen lain: muncul halus
+    gsap.set("[data-anim]", { y: 36, opacity: 0 });
+    ScrollTrigger.batch("[data-anim]", { start: "top 90%", once: true,
+      onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: .9, ease: "power3.out", stagger: .12, overwrite: true }) });
+
+    ScrollTrigger.refresh();
+  };
+})();

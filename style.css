@@ -1,0 +1,235 @@
+/*
+  v3 · Opsi B Hijau Zaitun
+  VOICE: anggun, hangat, tropis; mengikuti moodboard dekor Rustic Deco.
+  IDEA: kartu undangan putih gading dengan pita hijau zaitun, bunga tropis putih yang mekar dari sudut.
+  COLOUR: zaitun #495A0A (cover, pita), putih gading #FBF8F2, hijau tua #2F3A0D (teks), emas muda #E3C47C
+          (monogram, "&", tanggal, tombol), oranye #D25E11 (jam), kartu #FFFFFF bergaris #E3DFD2.
+  TYPE: Bodoni Moda (nama), Italiana (label), Cormorant Garamond, Lato, Amiri.
+  LAYOUT: satu kolom di HP; panel foto kiri + kolom isi kanan di laptop.
+*/
+:root{
+  --zaitun:#495a0a; --zaitun-gelap:#3c4a08; --tua:#2f3a0d; --gading:#fbf8f2; --putih:#fff; --garis:#e3dfd2;
+  --emas:#e3c47c; --emas-tua:#a8873a; --oranye:#d25e11; --pink:#e45283; --blush:#fbcdd0; --karamel:#d28952;
+  --redup:#5f6649;
+  --tekstur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  --zaitun-bg:var(--tekstur),radial-gradient(ellipse at 25% 15%,#5a6c14 0,transparent 60%),radial-gradient(ellipse at 80% 85%,#55670f 0,transparent 55%),var(--zaitun);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:var(--gading)}
+body{margin:0;color:var(--tua);font:18px/1.7 Lato,system-ui,sans-serif;overflow-x:clip;background:var(--gading)}
+body.terkunci{overflow:hidden;height:100vh}
+img{max-width:100%;display:block}
+button{font:inherit}
+.kecil{font:italic 500 22px/1.4 "Cormorant Garamond",Georgia,serif;color:var(--emas);margin:0 0 6px}
+.dan{font:400 .78em "Pinyon Script",cursive;color:var(--emas);padding:0 .08em}
+.nama-besar{font:400 clamp(50px,12.5vw,82px)/1.05 "Bodoni Moda",Didot,serif;margin:0;letter-spacing:-.01em}
+
+/* MONOGRAM AA */
+.monogram{width:clamp(120px,32vw,170px);height:auto;overflow:visible;display:block;margin:0 auto}
+.monogram text{font-family:"Bodoni Moda",Didot,serif;fill:var(--emas)}
+.monogram .mono-a1{font-size:150px}
+.monogram .mono-a2{font-size:112px;font-style:italic}
+.monogram .mono-ekor{fill:none;stroke:var(--emas);stroke-width:5;stroke-linecap:round}
+#monoAA text{font-family:"Bodoni Moda",Didot,serif;fill:var(--emas)}
+#monoAA .mono-a1{font-size:150px} #monoAA .mono-a2{font-size:112px;font-style:italic}
+#monoAA .mono-ekor{fill:none;stroke:var(--emas);stroke-width:5;stroke-linecap:round}
+
+/* TOMBOL */
+.tombol{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 32px;border:0;border-radius:999px;
+  background:var(--emas);color:var(--tua);font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 8px 20px rgba(47,58,13,.22);text-decoration:none;transition:transform .2s,background .2s}
+.tombol:hover{background:#ebd08f}
+.tombol:active{transform:scale(.97)}
+.tombol.garis{background:transparent;color:var(--zaitun);border:1.5px solid var(--zaitun);box-shadow:none}
+.tombol.garis:hover{background:rgba(73,90,10,.07)}
+.tombol:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.musik:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.kecil-t{min-height:46px;padding:10px 22px;font-size:16px}
+
+/* COVER */
+#cover{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;overflow:hidden;background:var(--zaitun-bg);color:var(--gading)}
+.lili{position:absolute;overflow:visible;pointer-events:none;opacity:.55}
+.lili-ka{top:-10px;right:-30px;width:clamp(200px,52vw,360px);transform:rotate(200deg) scaleX(-1)}
+.lili-ki{bottom:-20px;left:-40px;width:clamp(180px,46vw,320px)}
+.rangkai{position:absolute;overflow:visible;pointer-events:none;z-index:2}
+.rk-cover-ka{right:-70px;top:-30px;width:clamp(200px,50vw,320px);transform:rotate(200deg)}
+.rk-cover-ki{left:-70px;bottom:-40px;width:clamp(210px,54vw,340px);transform:rotate(24deg)}
+.hujan{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.cover-isi{position:relative;z-index:3;padding:24px;max-width:520px;width:100%}
+.judul-cover{position:relative;margin:10px auto 26px;padding:6px 0 18px 22px;border-left:1.5px solid var(--gading);text-align:left;display:inline-block}
+.titik{position:absolute;left:-7px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--gading)}
+.titik.bawah{top:auto;bottom:-6px}
+.nama-cover{font:400 clamp(56px,15.5vw,90px)/.98 "Bodoni Moda",Didot,serif;margin:4px -40px 14px 0;padding-bottom:16px;border-bottom:1px solid rgba(251,248,242,.75);color:var(--gading)}
+.lokasi-cover{font:500 20px "Cormorant Garamond",serif;color:var(--emas);margin:0;letter-spacing:.02em}
+.tamu{margin:0 auto 22px;max-width:360px;padding:12px 16px;border-top:1px solid rgba(227,196,124,.55);border-bottom:1px solid rgba(227,196,124,.55)}
+.tamu p{margin:0;font-size:15px;color:rgba(251,248,242,.85)}
+.tamu .nama-tamu{font:600 26px/1.3 "Cormorant Garamond",serif;color:var(--gading);overflow-wrap:anywhere}
+
+/* TATA LETAK */
+.panel{display:none}
+main{max-width:640px;margin:0 auto;background:var(--gading);box-shadow:0 0 50px rgba(47,58,13,.12)}
+@media (min-width:900px){
+  .tata{display:grid;grid-template-columns:minmax(0,1fr) clamp(600px,50vw,760px)}
+  .panel{display:block;position:sticky;top:0;height:100vh;background-size:cover;background-position:center 40%;color:var(--gading)}
+  .panel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(47,58,13,0) 35%,rgba(47,58,13,.55) 62%,rgba(47,58,13,.92))}
+  .panel-isi{position:absolute;left:56px;right:56px;bottom:56px;z-index:1}
+  .mono-panel{width:96px;margin:0 0 10px}
+  .nama-panel{font:400 clamp(56px,5vw,80px)/1 "Bodoni Moda",serif;margin:0}
+  .tgl-panel{font:500 23px "Cormorant Garamond",serif;color:var(--emas);margin:10px 0 0;letter-spacing:.04em}
+  main{margin:0;max-width:none}
+  body{font-size:19px}
+  .bagian{padding-left:64px;padding-right:64px}
+}
+
+/* BAGIAN UMUM */
+.bagian{position:relative;padding:92px 26px;text-align:center;overflow:hidden}
+.label{display:inline-block;position:relative;text-align:left;padding:2px 0 14px 18px;border-left:1.5px solid currentColor;margin-bottom:22px;color:var(--zaitun)}
+.label::before,.label::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:currentColor;left:-6px}
+.label::before{top:-6px}.label::after{bottom:-6px}
+.label h2{font:400 clamp(40px,10vw,54px)/1.05 Italiana,serif;margin:0;letter-spacing:.01em}
+.label p{margin:6px 0 0;font:500 17px "Cormorant Garamond",serif;border-top:1px solid currentColor;padding-top:4px;padding-right:30px}
+.pengantar{margin:0 auto 34px;max-width:40ch;color:var(--redup)}
+.pengantar b{color:var(--tua)}
+.kartu{background:var(--putih);color:var(--tua);border-radius:26px;padding:38px 26px;margin:0 auto 22px;max-width:540px;position:relative;border:1px solid var(--garis);box-shadow:0 16px 36px rgba(47,58,13,.08)}
+.kartu::before{content:"";position:absolute;inset:9px;border:1px solid var(--garis);border-radius:19px;pointer-events:none}
+
+/* IKON BAGIAN */
+.ikon{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 18px;border-radius:50%;background:var(--putih);border:1px solid var(--garis);
+  box-shadow:0 0 0 6px var(--gading),0 0 0 7px rgba(227,196,124,.75),0 10px 24px rgba(47,58,13,.1)}
+.ikon svg,.tanda svg,.ikon-inline svg{width:32px;height:32px;fill:none;stroke:var(--zaitun);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ikon .aksen,.tanda .aksen,.ikon-inline .aksen{stroke:var(--oranye)}
+.ikon-kecil{width:52px;height:52px;margin-bottom:12px;box-shadow:0 0 0 4px var(--putih),0 0 0 5px rgba(227,196,124,.7)}
+.ikon-kecil svg{width:26px;height:26px}
+.ikon-inline{display:inline-block;vertical-align:-4px;margin-right:6px}
+.ikon-inline svg{width:20px;height:20px}
+.ayat .ikon{position:relative;margin-bottom:20px}
+
+/* SAMBUTAN: foto + pita zaitun */
+.sambutan{position:relative;text-align:center;overflow:hidden;background:var(--zaitun-bg);color:var(--gading)}
+.foto-wrap{position:relative;height:min(68vh,620px);overflow:hidden;clip-path:ellipse(92% 100% at 50% 0)}
+.foto-sambutan{position:absolute;inset:-6% 0 0;background-size:cover;background-position:center 30%}
+.rk-ka{right:-66px;top:20px;width:clamp(190px,50vw,290px);transform:rotate(200deg)}
+.rk-ki{left:-64px;top:calc(min(68vh,620px) - 150px);width:clamp(190px,50vw,280px);transform:rotate(30deg)}
+.pita{position:relative;z-index:3;padding:34px 26px 72px}
+.pita .nama-besar{color:var(--gading)}
+.tgl-sambutan{font:500 23px "Cormorant Garamond",serif;color:var(--emas);letter-spacing:.08em;margin:12px 0 26px}
+.hitung{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:440px;margin:0 auto;perspective:800px}
+.hitung div{border:1px solid rgba(227,196,124,.6);border-radius:16px;padding:14px 4px;background:rgba(47,58,13,.35)}
+.hitung b{display:block;font:500 clamp(30px,8vw,42px)/1 "Bodoni Moda",serif;color:var(--emas);font-variant-numeric:tabular-nums}
+.hitung span{font-size:14px;color:rgba(251,248,242,.85)}
+.selesai-hitung{font:italic 500 22px "Cormorant Garamond",serif}
+
+/* AYAT */
+.ayat{background:var(--gading)}
+.lili-ayat{right:-50px;bottom:-30px;width:clamp(180px,46vw,280px);opacity:.28}
+.salam{font:italic 500 21px "Cormorant Garamond",serif;color:var(--zaitun);margin:0 0 22px;position:relative}
+.arab{font:clamp(28px,7vw,36px)/2 Amiri,serif;margin:0 0 16px;position:relative;color:var(--zaitun)}
+.terjemah{font:italic 500 clamp(21px,5vw,25px)/1.55 "Cormorant Garamond",serif;margin:0 auto 10px;max-width:38ch;position:relative}
+.sumber{font-size:15px;letter-spacing:.12em;color:var(--zaitun);font-weight:700;margin:0;position:relative}
+
+/* MEMPELAI */
+.mempelai{background:var(--gading);padding-top:40px}
+.profil{display:grid;justify-items:center;gap:6px;position:relative}
+.profil .bingkai-wrap{position:relative;margin-bottom:16px}
+.profil .bingkai{width:clamp(240px,66vw,320px);aspect-ratio:3/4;border-radius:999px 999px 18px 18px;overflow:hidden;border:6px solid var(--putih);box-shadow:0 0 0 1.5px var(--emas),0 18px 40px rgba(47,58,13,.18)}
+.profil .bingkai img{width:100%;height:100%;object-fit:cover;object-position:center}
+.profil .rk-profil{position:absolute;width:52%;right:-20%;bottom:2%;overflow:visible;pointer-events:none;transform:rotate(-24deg)}
+#profilPria .rk-profil{right:auto;left:-20%;transform:rotate(24deg) scaleX(-1)}
+.profil h3{font:400 clamp(46px,12vw,62px)/1.05 "Bodoni Moda",serif;color:var(--zaitun);margin:0}
+.profil .lengkap{font:600 25px "Cormorant Garamond",serif;margin:0}
+.profil .pemisah{display:block;width:70px;height:10px;margin:8px 0 6px;background:radial-gradient(circle,var(--emas) 3px,transparent 3.5px) center/10px 10px no-repeat,linear-gradient(var(--garis),var(--garis)) center/100% 1px no-repeat}
+.profil .ortu{color:var(--redup);font-size:17px;margin:0;max-width:34ch}
+.profil .ortu b{color:var(--tua);font-weight:700}
+.profil .ig{margin-top:18px;color:var(--zaitun);font-size:15px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border:1.5px solid var(--garis);border-radius:999px;background:var(--putih)}
+.profil .ig:hover{border-color:var(--zaitun)}
+.dan-besar{font:400 90px/1 "Pinyon Script",cursive;color:var(--emas);margin:26px 0;text-shadow:0 1px 0 rgba(168,135,58,.35)}
+
+/* ACARA */
+.acara{background:linear-gradient(180deg,var(--gading),#f3f1e6)}
+.acara .kartu h3{font:400 40px/1.1 Italiana,serif;color:var(--zaitun);margin:0 0 8px}
+.acara .hari{font:600 23px "Cormorant Garamond",serif;margin:0}
+.acara .jam{color:var(--oranye);font-weight:700;font-size:19px;margin:4px 0 18px;white-space:nowrap}
+.acara .tempat{font:600 22px "Cormorant Garamond",serif;margin:0}
+.acara .alamat{color:var(--redup);font-size:17px;margin:0 0 20px}
+.kartu .aksi{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative}
+.kartu .rk-kartu{position:absolute;width:120px;right:-16px;top:-40px;overflow:visible;pointer-events:none}
+
+/* CERITA */
+.cerita{background:var(--gading)}
+.garis-waktu{list-style:none;margin:0 auto;padding:0;max-width:480px;text-align:left;position:relative;--tinggi:100%}
+.garis-waktu::before{content:"";position:absolute;left:21px;top:6px;width:2px;height:calc(var(--tinggi) - 12px);background:linear-gradient(var(--zaitun),var(--emas))}
+.garis-waktu li{position:relative;padding:4px 0 50px 62px}
+.garis-waktu li:last-child{padding-bottom:0}
+.garis-waktu .tanda{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--putih);border:1px solid var(--garis);box-shadow:0 0 0 4px var(--gading),0 0 0 5px rgba(227,196,124,.8)}
+.garis-waktu .tanda svg{width:24px;height:24px}
+.garis-waktu .w{display:inline-block;font-size:14px;font-weight:700;color:var(--oranye);letter-spacing:.08em;text-transform:uppercase}
+.garis-waktu h3{font:400 30px/1.15 Italiana,serif;margin:2px 0 12px;color:var(--zaitun)}
+.garis-waktu p{margin:12px 0 0;color:var(--redup)}
+.foto-cerita{display:block;background:var(--putih);padding:10px 10px 12px;border:1px solid var(--garis);border-radius:8px;box-shadow:0 14px 30px rgba(47,58,13,.12);transform:rotate(var(--miring,-1.2deg))}
+.garis-waktu li:nth-child(even) .foto-cerita{--miring:1.2deg}
+.foto-cerita img{width:100%;aspect-ratio:var(--rasio,1/1);object-fit:cover;border-radius:3px;background:#eee}
+
+/* GALERI */
+.galeri{padding-left:0!important;padding-right:0!important;background:linear-gradient(180deg,var(--gading),#f1efe3)}
+.swiper{width:min(78%,380px);margin:10px auto 0;overflow:visible}
+.swiper-slide{border-radius:20px;overflow:hidden;border:6px solid var(--putih);box-shadow:0 16px 36px rgba(47,58,13,.2)}
+.swiper-slide a{display:block;aspect-ratio:3/4;background:#e9e6da}
+.swiper-slide img{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.petunjuk{font-size:15px;color:var(--redup);margin:30px 0 0;padding:0 26px}
+
+/* AMPLOP */
+.amplop{background:var(--gading)}
+.isi-amplop{margin-top:30px}
+.amplop .kartu{max-width:440px}
+.amplop .bank{font:400 30px/1.1 Italiana,serif;color:var(--zaitun);margin:0}
+.amplop .logo-wrap{display:flex;justify-content:center;margin:2px 0 10px}
+.logo-bank{height:40px;width:auto}
+.amplop .nomor{font:600 30px "Cormorant Garamond",serif;letter-spacing:.06em;margin:6px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.amplop .an{margin:0 0 16px;color:var(--redup)}
+.amplop .alamat-kado{font:600 21px/1.4 "Cormorant Garamond",serif;margin:8px auto 4px;max-width:30ch}
+.salin.tersalin{background:var(--zaitun);color:var(--gading)}
+
+/* RSVP */
+.rsvp{background:linear-gradient(180deg,var(--gading),#f3f1e6)}
+.form{display:grid;gap:10px;text-align:left;max-width:520px;margin:0 auto;background:var(--putih);padding:32px 26px;border-radius:24px;border:1px solid var(--garis);box-shadow:0 14px 30px rgba(47,58,13,.07)}
+.form label,.form legend{font-size:16px;font-weight:700;color:var(--zaitun)}
+#grupJumlah{display:grid;gap:10px}
+.form input:not([type=radio]),.form select,.form textarea{width:100%;font:18px Lato,sans-serif;padding:14px 16px;border:1px solid var(--garis);border-radius:12px;background:var(--gading);color:var(--tua);margin-bottom:8px}
+.form fieldset{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px 18px}
+.form legend{width:100%;margin-bottom:6px}
+.form .pilih{display:inline-flex;align-items:center;gap:10px;font-weight:400;font-size:18px;min-height:48px;color:var(--tua)}
+.form .pilih input{width:22px;height:22px;accent-color:var(--zaitun)}
+.form .tombol{margin-top:8px;width:100%}
+.form .tombol[disabled]{opacity:.6;cursor:not-allowed}
+.pesan{margin:6px 0 0;font-size:16px;min-height:1.4em;text-align:center;color:var(--zaitun)}
+.pesan.galat{color:#b3261e}
+.ucapan{max-width:520px;margin:34px auto 0;text-align:left}
+.ucapan h3{font:400 32px Italiana,serif;color:var(--zaitun);margin:0;text-align:center}
+.ucapan-sub{text-align:center;color:var(--redup);margin:2px 0 16px;font:italic 500 19px "Cormorant Garamond",serif}
+.ucapan ul{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto;display:grid;gap:10px;overscroll-behavior:contain}
+.ucapan li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:start;background:var(--putih);border-radius:16px;padding:14px 16px;border:1px solid var(--garis)}
+.ucapan .inisial{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--zaitun);color:var(--emas);font:600 16px Lato,sans-serif;letter-spacing:.04em}
+.ucapan .siapa{color:var(--zaitun);margin:0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ucapan .status{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#f3ece4;color:var(--redup)}
+.ucapan .status.hadir{background:#eef1de;color:var(--zaitun)}
+.ucapan .waktu{margin:0;font-size:13px;color:var(--redup)}
+.ucapan .teks{margin:4px 0 0;font-size:17px;overflow-wrap:anywhere;white-space:pre-line}
+
+/* PENUTUP */
+.penutup{min-height:100vh;display:grid;place-items:center;padding:170px 28px 120px;color:var(--gading)}
+.foto-penutup{position:absolute;inset:-8% 0;background-size:cover;background-position:center}
+.penutup::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(73,90,10,.62),rgba(47,58,13,.86))}
+.rk-lengkung{left:50%;top:40px;width:min(120%,640px);transform:translateX(-50%)}
+.penutup .hujan{z-index:2}
+.penutup-isi{position:relative;z-index:3}
+.penutup-isi p:first-child{font:italic 500 clamp(22px,5.5vw,27px)/1.5 "Cormorant Garamond",serif;max-width:34ch;margin:0 auto 22px}
+.monogram.kecil-m{width:110px;margin:18px auto 8px}
+.hashtag{font:700 15px Lato,sans-serif;letter-spacing:.14em;color:var(--emas);margin:18px 0 0}
+footer{text-align:center;font-size:15px;color:rgba(251,248,242,.8);padding:24px 16px 96px;background:var(--tua)}
+
+.musik{position:fixed;right:20px;bottom:20px;z-index:40;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--emas);background:var(--zaitun);color:var(--emas);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(47,58,13,.35)}
+.musik.main svg{animation:putar 3s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+#progres{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--emas),var(--oranye),var(--pink));transform:scaleX(0);transform-origin:0 50%;z-index:45}
+.huruf{display:inline-block;will-change:transform}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.musik.main svg{animation:none}.hujan,#progres{display:none}}
