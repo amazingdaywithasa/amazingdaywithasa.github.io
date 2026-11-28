@@ -66,7 +66,7 @@
       const g = document.querySelector("main .angin") || document.querySelector(".angin");
       const rot = g && ada ? (+gsap.getProperty(g, "rotation")).toFixed(1) : "-";
       kotak.textContent = [
-        "versi anim: 10",
+        "versi anim: 11",
         "pengaturan HP kurangi gerakan: " + (hpKurangiGerak ? "YA (diabaikan, animasi tetap penuh)" : "tidak"),
         "mode animasi: " + (tenang ? "lembut (?gerak=kurang)" : "penuh"),
         "GSAP: " + (ada ? gsap.version : "TIDAK TERMUAT"),

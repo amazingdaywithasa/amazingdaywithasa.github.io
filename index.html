@@ -14,6 +14,19 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#495a0a">
+<script>
+  // Cek versi: bila browser masih menyimpan halaman lama di cache, muat ulang sekali ke versi terbaru.
+  // Saat memperbarui undangan: naikkan angka ini, isi versi.txt, dan ?v= pada CSS/JS dengan angka yang sama.
+  window.VERSI = "11";
+  fetch("versi.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+    v = (v || "").trim();
+    if (!v || v === window.VERSI) return;
+    var u = new URL(location.href);
+    if (u.searchParams.get("_v") === v) return; // sudah dicoba, cegah muat ulang berulang
+    u.searchParams.set("_v", v);
+    location.replace(u.toString());
+  }).catch(function () {});
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23495a0a%22/%3E%3Ctext x=%2214%22 y=%2270%22 font-size=%2260%22 fill=%22%23e3c47c%22 font-family=%22serif%22%3EA%3C/text%3E%3Ctext x=%2246%22 y=%2280%22 font-size=%2248%22 font-style=%22italic%22 fill=%22%23e3c47c%22 font-family=%22serif%22%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +35,7 @@
 <link rel="stylesheet" href="vendor/css/swiper-bundle.min.css">
 <link rel="stylesheet" href="vendor/css/glightbox.min.css">
 <link rel="stylesheet" href="vendor/css/sakura.min.css">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body class="terkunci">
 <div id="progres" aria-hidden="true"></div>
@@ -230,9 +243,9 @@
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
 </button>
 
-<script src="data.js?v=10"></script>
-<script src="flora.js?v=10"></script>
-<script src="ikon.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="flora.js?v=11"></script>
+<script src="ikon.js?v=11"></script>
 <script src="vendor/js/gsap.min.js"></script>
 <script src="vendor/js/ScrollTrigger.min.js"></script>
 <script src="vendor/js/SplitText.min.js"></script>
@@ -243,7 +256,7 @@
 <script src="vendor/js/confetti.browser.js"></script>
 <script src="vendor/js/swiper-bundle.min.js"></script>
 <script src="vendor/js/glightbox.min.js"></script>
-<script src="script.js?v=10"></script>
-<script src="anim.js?v=10"></script>
+<script src="script.js?v=11"></script>
+<script src="anim.js?v=11"></script>
 </body>
 </html>

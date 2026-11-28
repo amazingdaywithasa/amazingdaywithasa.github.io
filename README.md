@@ -74,3 +74,12 @@ https://amsenter-hub.github.io/undangan-asa-amrizal/?to=Bapak+Budi+Santoso
 ## Mengubah foto
 
 Ganti file di assets/img dengan nama yang sama (sampul.jpg, pembuka.jpg, asa.jpg, amrizal.jpg, penutup.jpg, cerita-1..6.jpg, galeri-01..12.jpg), atau ubah daftar `galeri` di data.js. Usahakan tiap foto di bawah 400 KB.
+
+## Memperbarui undangan (anti-cache)
+
+Setiap kali file diubah, naikkan angka versi di tiga tempat dengan angka yang sama:
+1. `window.VERSI = "..."` di bagian atas index.html
+2. isi file `versi.txt`
+3. `?v=...` pada tautan style.css dan file .js di index.html
+
+Browser yang masih menyimpan halaman lama akan otomatis memuat ulang sekali ke versi terbaru.
