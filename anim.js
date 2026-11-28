@@ -8,8 +8,10 @@
 (() => {
   const F = window.FLORA;
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  // ?gerak=kurang meniru HP dengan pengaturan "kurangi gerakan" (untuk pengujian)
-  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]gerak=kurang\b/.test(location.search);
+  // Animasi penuh untuk semua tamu, termasuk HP dengan pengaturan "kurangi gerakan" / hemat baterai
+  // (keinginan pemilik undangan). Mode lembut hanya aktif lewat link dengan ?gerak=kurang.
+  const hpKurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tenang = /[?&]gerak=kurang\b/.test(location.search);
   const ada = typeof gsap !== "undefined";
 
   // 1. Gambar semua ilustrasi (juga untuk mode tanpa animasi)
@@ -64,8 +66,9 @@
       const g = document.querySelector("main .angin") || document.querySelector(".angin");
       const rot = g && ada ? (+gsap.getProperty(g, "rotation")).toFixed(1) : "-";
       kotak.textContent = [
-        "versi anim: 6",
-        "kurangi gerakan (reduce motion): " + (tenang ? "YA -> mode lembut (bunga goyang pelan)" : "tidak"),
+        "versi anim: 7",
+        "pengaturan HP kurangi gerakan: " + (hpKurangiGerak ? "YA (diabaikan, animasi tetap penuh)" : "tidak"),
+        "mode animasi: " + (tenang ? "lembut (?gerak=kurang)" : "penuh"),
         "GSAP: " + (ada ? gsap.version : "TIDAK TERMUAT"),
         "frame/detik: " + fps,
         "lapisan angin: " + document.querySelectorAll(".angin").length + ", rotasi sekarang: " + rot + "°",

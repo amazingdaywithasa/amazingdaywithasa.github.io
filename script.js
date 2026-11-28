@@ -1,7 +1,11 @@
 {
   const D = window.UNDANGAN || {};
   const $ = (s) => document.querySelector(s);
-  const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]gerak=kurang\b/.test(location.search);
+  // Animasi penuh untuk semua tamu; pengaturan "kurangi gerakan" di HP sengaja tidak dipakai.
+  const tenang = /[?&]gerak=kurang\b/.test(location.search);
+  // Konfeti di kanvas sendiri tanpa worker: versi worker bawaan error saat layar berubah ukuran
+  // (mis. address bar HP menghilang) ketika konfeti sedang jatuh.
+  const tembak = typeof confetti === "function" ? confetti.create(undefined, { resize: true, useWorker: false }) : null;
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const zonaIANA = { WIB: "Asia/Jakarta", WITA: "Asia/Makassar", WIT: "Asia/Jayapura" };
   const tz = (z) => zonaIANA[z] || "Asia/Jakarta";
@@ -167,7 +171,7 @@
       c.remove(); document.body.classList.remove("terkunci");
       if (window.setelahBuka) window.setelahBuka();
     };
-    if (!tenang && typeof confetti === "function") confetti({ particleCount: 140, spread: 90, origin: { y: 0.75 }, colors: ["#fbf8f2", "#e3c47c", "#fbcdd0", "#e45283", "#d25e11", "#a9b96a"] });
+    if (!tenang && tembak) tembak({ particleCount: 140, spread: 90, origin: { y: 0.75 }, colors: ["#fbf8f2", "#e3c47c", "#fbcdd0", "#e45283", "#d25e11", "#a9b96a"] });
     if (window.sebelumTutupCover) window.sebelumTutupCover();
     if (!tenang && typeof gsap !== "undefined") gsap.timeline({ onComplete: tutup }).to(".cover-isi", { y: -40, opacity: 0, duration: .5, ease: "power2.in" }).to("#cover", { clipPath: "inset(0 0 100% 0)", duration: 1.2, ease: "power4.inOut" }, "-=.1");
     else tutup();
@@ -257,7 +261,7 @@
       const daftarEl = $("#bagianUcapan");
       if (window.lenis) window.lenis.scrollTo(daftarEl, { offset: -40 }); else daftarEl.scrollIntoView({ behavior: "smooth", block: "start" });
       if (window.ucapanBaru) window.ucapanBaru();
-      if (!tenang && typeof confetti === "function") { let hati; try { hati = confetti.shapeFromPath({ path: "M167 72c19-38 37-52 69-52 42 0 72 31 72 74 0 67-71 109-141 177C97 203 26 161 26 94c0-43 30-74 72-74 32 0 50 14 69 52z" }); } catch (e2) {} confetti({ particleCount: 70, spread: 80, origin: { y: 0.8 }, scalar: 1.6, shapes: hati ? [hati] : undefined, colors: ["#e45283", "#fbcdd0", "#e3c47c", "#d25e11"] }); }
+      if (!tenang && tembak) { let hati; try { hati = confetti.shapeFromPath({ path: "M167 72c19-38 37-52 69-52 42 0 72 31 72 74 0 67-71 109-141 177C97 203 26 161 26 94c0-43 30-74 72-74 32 0 50 14 69 52z" }); } catch (e2) {} tembak({ particleCount: 70, spread: 80, origin: { y: 0.8 }, scalar: 1.6, shapes: hati ? [hati] : undefined, colors: ["#e45283", "#fbcdd0", "#e3c47c", "#d25e11"] }); }
     } catch (err) {
       pesan.textContent = "Maaf, belum berhasil terkirim. Coba lagi sebentar lagi."; pesan.classList.add("galat");
     } finally { tombol.disabled = false; }

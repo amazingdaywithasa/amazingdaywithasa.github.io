@@ -232,4 +232,3 @@ footer{text-align:center;font-size:15px;color:rgba(251,248,242,.8);padding:24px 
 #progres{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--emas),var(--oranye),var(--pink));transform:scaleX(0);transform-origin:0 50%;z-index:45}
 .huruf{display:inline-block;will-change:transform}
 
-@media (prefers-reduced-motion:reduce){.musik.main svg{animation:none}.hujan,#progres{display:none}}
