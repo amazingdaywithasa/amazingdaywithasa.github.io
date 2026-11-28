@@ -144,49 +144,63 @@
     setTimeout(() => { b.textContent = asli; b.classList.remove("tersalin"); }, 1800);
   });
 
-  // Musik: lagu pembuka (ukulele) di cover, lalu berganti ke lagu utama saat undangan dibuka.
-  // Browser HP tidak mengizinkan suara sebelum tamu menyentuh layar. Karena itu lagu pembuka
-  // dicoba diputar langsung, dan bila ditolak, mulai pada sentuhan/ketukan pertama di halaman.
+  // Musik memakai <audio> bawaan browser: play() dipanggil langsung di dalam ketukan tamu,
+  // cara yang paling andal di Chrome, Safari/iOS, dan browser di dalam WhatsApp.
+  // Lagu pembuka (ukulele) mulai saat tamu mengetuk layar gerbang, lalu memudar berganti
+  // lagu utama saat undangan dibuka.
   const tMusik = $("#tombolMusik");
-  const adaHowler = typeof Howl !== "undefined";
   let aktif = null;        // lagu yang sedang dipakai
   let dimatikan = false;   // tamu sengaja mematikan musik
-  const buatLagu = (src, volume) => (adaHowler && src ? new Howl({ src: [src], loop: true, html5: true, volume,
-    onplay: () => { tMusik.hidden = false; tMusik.classList.add("main"); },
-    onpause: () => tMusik.classList.remove("main"),
-    onstop: () => tMusik.classList.remove("main"),
-    onplayerror: function () { this._minta = false; } }) : null);
-  const putar = (h) => {
-    if (!h || dimatikan || h.playing() || h._minta) return;
-    h._minta = true; h.once("play", () => { h._minta = false; }); h.play();
+  const buatLagu = (src, preload = "auto") => {
+    if (!src) return null;
+    const a = new Audio(); a.loop = true; a.preload = preload; a.src = src;
+    a.addEventListener("play", () => { if (a === aktif) { tMusik.hidden = false; tMusik.classList.add("main"); } });
+    a.addEventListener("pause", () => { if (a === aktif) tMusik.classList.remove("main"); });
+    return a;
+  };
+  const putar = (a) => { if (!a || dimatikan) return; const p = a.play(); if (p && p.catch) p.catch(() => {}); };
+  // Volume bergeser halus (iOS mengabaikan volume, jadi lagu langsung berpindah di sana)
+  const pudar = (a, ke, ms, selesai) => {
+    const dari = a.volume, t0 = performance.now();
+    const langkah = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      try { a.volume = dari + (ke - dari) * k; } catch (e) {}
+      if (k < 1) requestAnimationFrame(langkah); else if (selesai) selesai();
+    };
+    requestAnimationFrame(langkah);
   };
   if (D.kreditLagu) $("#kreditLagu").textContent = D.kreditLagu;
-  const pembuka = buatLagu(D.musikPembuka, .6);
+  const pembuka = buatLagu(D.musikPembuka);
+  if (pembuka) pembuka.volume = .6;
   aktif = pembuka;
-  if (pembuka) {
-    putar(pembuka);
-    const sentuhPertama = (e) => {
-      if (e.target.closest && e.target.closest("#tombolMusik, #bukaUndangan")) return;
-      putar(aktif);
-      ["click", "touchend", "keydown"].forEach((ev) => removeEventListener(ev, sentuhPertama, true));
-    };
-    ["click", "touchend", "keydown"].forEach((ev) => addEventListener(ev, sentuhPertama, true));
-  }
   tMusik.addEventListener("click", () => {
     if (!aktif) return;
-    if (aktif.playing()) { dimatikan = true; aktif.pause(); } else { dimatikan = false; putar(aktif); }
+    if (!aktif.paused) { dimatikan = true; aktif.pause(); } else { dimatikan = false; putar(aktif); }
   });
+
+  // Gerbang: ketukan pertama memutar lagu pembuka, lalu animasi cover dimulai
+  const gerbang = $("#gerbang");
+  const masuk = () => {
+    if (!gerbang || gerbang.dataset.terbuka) return;
+    gerbang.dataset.terbuka = "1";
+    putar(pembuka);
+    gerbang.classList.add("tutup");
+    setTimeout(() => gerbang.remove(), 800);
+    if (window.mulaiCover) window.mulaiCover();
+  };
+  if (gerbang) {
+    gerbang.addEventListener("click", masuk);
+    gerbang.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); masuk(); } });
+  }
 
   // Buka undangan: lagu berganti, konfeti, cover bergeser ke atas (ringan, memakai GPU)
   $("#bukaUndangan").addEventListener("click", (e) => {
     e.currentTarget.disabled = true;
-    if (adaHowler && D.musik) {
-      if (pembuka) {
-        if (pembuka.playing()) { pembuka.fade(pembuka.volume(), 0, 900); setTimeout(() => pembuka.stop(), 950); }
-        else pembuka.stop();
-      }
-      aktif = buatLagu(D.musik, 0);
-      if (!dimatikan) { aktif.play(); aktif.fade(0, .7, 1800); }
+    if (D.musik) {
+      if (pembuka && !pembuka.paused) pudar(pembuka, 0, 900, () => pembuka.pause());
+      else if (pembuka) pembuka.pause();
+      aktif = buatLagu(D.musik);
+      if (!dimatikan) { aktif.volume = 0; putar(aktif); pudar(aktif, .7, 1800); }
     }
     const tutup = () => {
       const c = $("#cover"); if (!c) return;

@@ -45,6 +45,20 @@ button{font:inherit}
 .tombol:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.musik:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .kecil-t{min-height:46px;padding:10px 22px;font-size:16px}
 
+/* GERBANG: layar ketuk pertama (memutar lagu pembuka) */
+#gerbang{position:fixed;inset:0;z-index:70;display:grid;place-items:center;text-align:center;cursor:pointer;background:var(--zaitun-bg);color:var(--gading);
+  transition:opacity .7s ease,visibility .7s;-webkit-tap-highlight-color:transparent}
+#gerbang.tutup{opacity:0;visibility:hidden;pointer-events:none}
+#gerbang:focus-visible{outline:3px solid var(--emas);outline-offset:-8px}
+.gerbang-isi{padding:24px}
+.gerbang-isi .monogram{width:clamp(110px,28vw,150px);margin-bottom:10px}
+.nama-gerbang{font:400 clamp(40px,11vw,64px)/1.05 "Bodoni Moda",Didot,serif;margin:0 0 34px}
+.ajak-ketuk{display:inline-flex;align-items:center;gap:12px;font:600 16px Lato,sans-serif;letter-spacing:.04em;color:var(--emas)}
+.denyut{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--emas);color:var(--tua)}
+.denyut::before,.denyut::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--emas);animation:denyut 2s ease-out infinite}
+.denyut::after{animation-delay:1s}
+@keyframes denyut{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
+
 /* COVER */
 #cover{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;overflow:hidden;background:var(--zaitun-bg);color:var(--gading)}
 .lili{position:absolute;overflow:visible;pointer-events:none;opacity:.55}

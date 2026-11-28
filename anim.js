@@ -66,7 +66,7 @@
       const g = document.querySelector("main .angin") || document.querySelector(".angin");
       const rot = g && ada ? (+gsap.getProperty(g, "rotation")).toFixed(1) : "-";
       kotak.textContent = [
-        "versi anim: 8",
+        "versi anim: 9",
         "pengaturan HP kurangi gerakan: " + (hpKurangiGerak ? "YA (diabaikan, animasi tetap penuh)" : "tidak"),
         "mode animasi: " + (tenang ? "lembut (?gerak=kurang)" : "penuh"),
         "GSAP: " + (ada ? gsap.version : "TIDAK TERMUAT"),
@@ -158,7 +158,11 @@
       .to("#bukaUndangan", { scale: 1.05, duration: .9, ease: "sine.inOut", repeat: -1, yoyo: true });
     hujanCover = pelanSakura("#hujanCover");
   };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(animasiCover);
+  // Cover baru beranimasi setelah tamu mengetuk layar gerbang (bersamaan dengan lagu pembuka)
+  const fontSiap = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  let coverMulai = false;
+  window.mulaiCover = () => { if (coverMulai) return; coverMulai = true; fontSiap.then(animasiCover); };
+  if (!document.getElementById("gerbang")) window.mulaiCover();
   window.sebelumTutupCover = () => {
     try { if (hujanCover) hujanCover.stop(); } catch (e) {}
     goyangan.forEach((tw, svg) => { if (svg.closest("#cover")) { tw.forEach((t) => t.kill()); goyangan.delete(svg); } });
@@ -294,8 +298,8 @@
       onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: .9, ease: "power3.out", stagger: .12, overwrite: true }) });
   });
 
-  // Mulai menyiapkan setelah animasi cover hampir selesai, agar cover tetap mulus
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(kerjakanBertahap, 1800));
+  // Persiapan berjalan selama layar gerbang (diam) tampil, jadi animasi cover nanti tetap mulus
+  fontSiap.then(() => setTimeout(kerjakanBertahap, 300));
 
   // Ucapan baru: kartu teratas muncul
   window.ucapanBaru = () => {
