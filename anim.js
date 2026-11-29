@@ -18,9 +18,12 @@
   if (F) {
     // Warna sementara: daun lebih gelap/terang agar terlihat di atas latar zaitun; garis lili zaitun di latar gading
     const dengan = (ganti, fn) => { const asli = { ...F.W }; Object.assign(F.W, ganti); try { fn(); } finally { Object.assign(F.W, asli); } };
-    const DAUN_ZAITUN = { zaitun: "#2C3806", zaitun2: "#7E9238", zaitun3: "#A9B96A" };
-    $$("#cover svg.lili").forEach((s) => F.liliGaris(s, 10, 0, 1.25, 0));
-    dengan({ putih: "#495A0A" }, () => $$(".ayat svg.lili").forEach((s) => F.liliGaris(s, 10, 0, 1.25, 0)));
+    // Tema rustic: di latar gelap daun dibuat lebih terang agar tetap terlihat; garis lili mengikuti warna latar
+    const gelap = document.documentElement.getAttribute("data-tema") !== "terang";
+    const DAUN_ZAITUN = { daunA: "#8C9A52", daunB: "#A3AE68", daunC: "#6F7F3C", uratDaun: "#C9D08E" };
+    const GARIS_SAMPUL = gelap ? {} : { putih: "#2B3520" };
+    dengan(GARIS_SAMPUL, () => $$("#cover svg.lili").forEach((s) => F.liliGaris(s, 10, 0, 1.25, 0)));
+    dengan({ putih: gelap ? "#E3C47C" : "#2B3520" }, () => $$(".ayat svg.lili").forEach((s) => F.liliGaris(s, 10, 0, 1.25, 0)));
     dengan(DAUN_ZAITUN, () => {
       $$("#cover .rk-cover-ka").forEach((s) => F.rangkaian(s, 0, 0, 1.05, 0, 1));
       $$("#cover .rk-cover-ki").forEach((s) => F.rangkaian(s, 0, 0, 1.15, 0, 0));

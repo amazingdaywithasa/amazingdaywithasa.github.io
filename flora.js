@@ -1,5 +1,5 @@
 /*
-  Ilustrasi bunga tropis untuk undangan Asa & Amrizal (digambar sendiri, SVG).
+  Ilustrasi bunga untuk undangan Asa & Amrizal (digambar sendiri, SVG). v4: rangkaian rustic nasturtium.
   Mengikuti moodboard dekor: bunga dominan putih, aksen pink, blush, oranye, karamel,
   daun hijau zaitun. Tanpa daun pisang dan kelapa.
 */
@@ -111,23 +111,54 @@ window.FLORA = (() => {
     return g;
   }
 
-  // Rangkaian: menjulur ke "atas" dari pangkal (0,0); r memutar arah.
+  // ---------- Bunga rustic (v4): nasturtium, daun bundar, baby's breath ----------
+  // Warna mengikuti lukisan Prang: oranye, merah tua, peach, kuning; daun hijau lumut.
+  Object.assign(W, { nOranye: "#D9531E", nMerah: "#9E1B1F", nMerahTua: "#5E0F16", nPeach: "#EBA57E", nKuning: "#E9A626", nKrem: "#F2E6CF",
+    daunA: "#5E6E33", daunB: "#7D8C46", daunC: "#3E4A22", uratDaun: "#A9B46C", batang: "#6E7B3C" });
+  function nasturtium(induk, x, y, s = 1, r = 0, warna = W.nOranye, tua = W.nMerahTua) {
+    const g = tempat(induk, x, y, s, r, "bunga nasturtium");
+    el("path", { d: "M0 0 C 6 -10 4 -26 -4 -34", style: `fill:none;stroke:${W.batang};stroke-width:3;stroke-linecap:round` }, g);
+    const kep = el("g", { transform: "translate(-4 -40)" }, g);
+    el("path", { d: "M0 0 C 10 4 26 2 34 -8", style: `fill:none;stroke:${warna};stroke-width:5;stroke-linecap:round;opacity:.85` }, kep);
+    for (let i = 0; i < 5; i++) {
+      const kg = el("g", { transform: `rotate(${i * 72 - 90})`, class: "kl" }, kep);
+      el("path", { d: "M0 0 C 10 -6 22 -6 28 2 C 34 10 30 22 20 24 C 12 26 4 16 0 0Z", style: `fill:${warna};stroke:${tua};stroke-width:.6;stroke-opacity:.35` }, kg);
+      el("path", { d: "M2 2 L 14 6 M2 2 L 12 12 M2 2 L 18 0", style: `stroke:${tua};stroke-width:1.4;opacity:.55;stroke-linecap:round` }, kg);
+    }
+    el("circle", { r: 4.5, style: `fill:${W.nKuning}`, class: "putik" }, kep);
+    el("circle", { r: 2, style: `fill:${tua}`, class: "putik" }, kep);
+    return g;
+  }
+  function daunBundar(induk, x, y, s = 1, r = 0, warna = W.daunA) {
+    const g = tempat(induk, x, y, s, r, "daun bundar");
+    el("path", { d: "M0 0 C 2 -14 2 -26 0 -36", style: `fill:none;stroke:${W.batang};stroke-width:2.4` }, g);
+    const d = el("g", { transform: "translate(0 -60)" }, g);
+    el("path", { d: "M0 -27 C 12 -29 25 -20 27 -6 C 30 8 22 22 8 26 C -6 30 -22 24 -27 10 C -31 -4 -24 -22 -10 -27 C -6 -28 -3 -27 0 -27Z", style: `fill:${warna}` }, d);
+    for (let i = 0; i < 9; i++) { const a = i * 40 * Math.PI / 180; el("path", { d: `M0 0 L ${Math.cos(a) * 24} ${Math.sin(a) * 24}`, style: `stroke:${W.uratDaun};stroke-width:.9;opacity:.6` }, d); }
+    el("circle", { r: 2, style: `fill:${W.uratDaun}` }, d);
+    return g;
+  }
+  let benih = 11;
+  const acak = () => { benih = (benih * 16807) % 2147483647; return (benih - 1) / 2147483646; };
+  function babyBreath(induk, x, y, s = 1, r = 0) {
+    const g = tempat(induk, x, y, s, r, "bunga pengisi");
+    for (let i = 0; i < 7; i++) {
+      const ex = (acak() - .5) * 50, ey = -40 - acak() * 40;
+      el("path", { d: `M0 0 Q ${ex * .3} ${ey * .5} ${ex} ${ey}`, style: `fill:none;stroke:${W.uratDaun};stroke-width:.8` }, g);
+      for (let j = 0; j < 5; j++) el("circle", { cx: ex + (acak() - .5) * 12, cy: ey + (acak() - .5) * 12, r: 1.6 + acak() * 1.6, style: `fill:${W.nKrem}`, class: "putik" }, g);
+    }
+    return g;
+  }
+  // Rangkaian sudut: menjulur ke "atas" dari pangkal (0,0); r memutar arah. varian 0/1 = susunan warna.
   function rangkaian(induk, x, y, s = 1, r = 0, varian = 0) {
     const g = el("g", { transform: `translate(${x} ${y}) rotate(${r}) scale(${s})`, class: "rangkaian" }, induk);
     const a = el("g", { class: "angin" }, g); // lapisan goyang seluruh rangkaian
-    palem(a, -18, 6, .9, -38);
-    monstera(a, 26, 4, .72, 34);
-    palem(a, 10, 4, .7, 8);
-    daunLili(a, -4, 0, .8, -8);
-    if (varian === 1) antu(a, 34, -36, .8, 26, W.pink); else antu(a, -38, -40, .8, -30, W.oranye);
-    mawar(a, 28, -66, .9, 10, W.blush, W.pink);
-    lili(a, -6, -72, .62, 8);
-    anggrek(a, -42, -86, .75, -14);
-    anggrek(a, 30, -104, .6, 18);
-    kuncupLili(a, 6, -112, .6, 6);
-    mawar(a, -22, -38, .6, 0, W.putih, W.karamel);
-    pengisi(a, 44, -88, .9, 20);
-    pengisi(a, -52, -60, .8, -24, W.blush);
+    daunBundar(a, -12, 6, 1.15, -36, W.daunC); daunBundar(a, 18, 4, 1.05, 28, W.daunA); daunBundar(a, 2, 0, .85, -4, W.daunB);
+    babyBreath(a, -26, -10, 1.05, -28); babyBreath(a, 26, -6, .95, 24);
+    const w = varian ? [W.nMerah, W.nPeach, W.nKuning] : [W.nOranye, W.nMerah, W.nPeach];
+    nasturtium(a, -26, -42, 1, -22, w[0]);
+    nasturtium(a, 24, -60, .9, 18, w[1]);
+    nasturtium(a, -2, -88, .78, 4, w[2], W.nMerahTua);
     return g;
   }
   // Ilustrasi garis lili seperti di halaman sampul moodboard
@@ -143,5 +174,5 @@ window.FLORA = (() => {
     kuncupLili(a, 40, -120, .45, -50, true);
     return g;
   }
-  return { W, el, lili, kuncupLili, anggrek, antu, mawar, monstera, palem, daunLili, pengisi, rangkaian, liliGaris };
+  return { W, el, lili, kuncupLili, anggrek, antu, mawar, monstera, palem, daunLili, pengisi, nasturtium, daunBundar, babyBreath, rangkaian, liliGaris };
 })();

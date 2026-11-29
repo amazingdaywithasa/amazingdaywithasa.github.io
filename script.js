@@ -12,6 +12,21 @@
   const fmtTanggal = (iso, z, opsi) => new Intl.DateTimeFormat("id-ID", { timeZone: tz(z), ...opsi }).format(new Date(iso)).replace("Minggu", (window.UNDANGAN || {}).namaHariMinggu || "Minggu");
   const zonaUtama = (D.acara && D.acara[0] && D.acara[0].zona) || "WIB";
 
+  // Pemilih versi untuk membandingkan desain (hanya dengan ?pilih=1, tidak terlihat oleh tamu)
+  {
+    const q = new URLSearchParams(location.search);
+    if (q.get("pilih") === "1") {
+      const h = document.documentElement, link = (k, v, teks) => {
+        const u = new URLSearchParams(q); u.set(k, v);
+        const aktif = (h.getAttribute("data-" + k) || "") === v;
+        return `<a href="?${u.toString()}"${aktif ? ' class="aktif"' : ""}>${teks}</a>`;
+      };
+      const bar = document.createElement("nav"); bar.className = "pemilih"; bar.setAttribute("aria-label", "Pilih versi desain");
+      bar.innerHTML = link("tema", "gelap", "Gelap") + link("tema", "terang", "Terang") + link("grain", "1", "Grain") + link("grain", "0", "Tanpa grain");
+      document.body.appendChild(bar);
+    }
+  }
+
   // Isi teks sederhana
   document.querySelectorAll("[data-isi]").forEach((el) => {
     const v = el.dataset.isi.split(".").reduce((o, k) => (o ? o[k] : undefined), D);
@@ -184,20 +199,18 @@
     if (!aktif.paused) { dimatikan = true; aktif.pause(); } else { dimatikan = false; putar(aktif); }
   });
 
-  // Gerbang: ketukan pertama memutar lagu pembuka, lalu animasi cover dimulai
-  const gerbang = $("#gerbang");
-  const masuk = () => {
-    if (!gerbang || gerbang.dataset.terbuka) return;
-    gerbang.dataset.terbuka = "1";
+  // Satu layar pembuka (cover): sentuhan pertama di mana saja memutar lagu pembuka.
+  // Browser baru mengizinkan suara setelah ada sentuhan, jadi ada petunjuk kecil "Ketuk layar untuk musik".
+  const ajakMusik = $("#ajakMusik");
+  if (pembuka) pembuka.addEventListener("playing", () => { if (ajakMusik) ajakMusik.classList.add("hilang"); });
+  const coverEl = $("#cover");
+  const sentuhCover = (e) => {
+    if (e.target.closest("#bukaUndangan, #tombolMusik")) return;
     putar(pembuka);
-    gerbang.classList.add("tutup");
-    setTimeout(() => gerbang.remove(), 800);
-    if (window.mulaiCover) window.mulaiCover();
+    coverEl.removeEventListener("click", sentuhCover);
   };
-  if (gerbang) {
-    gerbang.addEventListener("click", masuk);
-    gerbang.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); masuk(); } });
-  }
+  if (coverEl && pembuka) coverEl.addEventListener("click", sentuhCover);
+  else if (ajakMusik) ajakMusik.hidden = true;
 
   // Buka undangan: lagu berganti, konfeti, cover bergeser ke atas (ringan, memakai GPU)
   $("#bukaUndangan").addEventListener("click", (e) => {

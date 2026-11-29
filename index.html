@@ -13,11 +13,19 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#495a0a">
+<meta name="theme-color" content="#2b3520">
+<script>
+  // Tema rustic: versi warna (gelap/terang) dan grain. Bisa diganti lewat ?tema=terang / ?grain=0
+  (function () {
+    var q = new URLSearchParams(location.search), h = document.documentElement;
+    h.setAttribute("data-tema", q.get("tema") === "terang" ? "terang" : q.get("tema") === "gelap" ? "gelap" : "gelap");
+    h.setAttribute("data-grain", q.get("grain") === "0" ? "0" : "1");
+  })();
+</script>
 <script>
   // Cek versi: bila browser masih menyimpan halaman lama di cache, muat ulang sekali ke versi terbaru.
   // Saat memperbarui undangan: naikkan angka ini, isi versi.txt, dan ?v= pada CSS/JS dengan angka yang sama.
-  window.VERSI = "11";
+  window.VERSI = "12";
   fetch("versi.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
     v = (v || "").trim();
     if (!v || v === window.VERSI) return;
@@ -30,15 +38,23 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23495a0a%22/%3E%3Ctext x=%2214%22 y=%2270%22 font-size=%2260%22 fill=%22%23e3c47c%22 font-family=%22serif%22%3EA%3C/text%3E%3Ctext x=%2246%22 y=%2280%22 font-size=%2248%22 font-style=%22italic%22 fill=%22%23e3c47c%22 font-family=%22serif%22%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Italiana&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Lato:wght@400;700&family=Amiri&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Italiana&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Italianno&family=Lato:wght@400;700&family=Amiri&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/css/lenis.css">
 <link rel="stylesheet" href="vendor/css/swiper-bundle.min.css">
 <link rel="stylesheet" href="vendor/css/glightbox.min.css">
 <link rel="stylesheet" href="vendor/css/sakura.min.css">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="tema-rustic.css?v=12">
 </head>
 <body class="terkunci">
 <div id="progres" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="goresan" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
 <!-- Monogram AA varian 1: dua A bertumpuk, A kedua miring, ekor melengkung -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -48,23 +64,6 @@
     <path class="mono-ekor" d="M30 150 C 80 168 160 166 206 140" />
   </symbol>
 </svg>
-
-<!-- GERBANG: ketukan pertama tamu memutar lagu pembuka (browser butuh sentuhan sebelum ada suara) -->
-<div id="gerbang" role="button" tabindex="0" aria-label="Ketuk untuk memulai undangan dan memutar musik">
-  <div class="gerbang-isi">
-    <svg class="monogram" viewBox="0 0 220 170" aria-hidden="true">
-      <text x="34" y="128" class="mono-a1">A</text>
-      <text x="104" y="146" class="mono-a2">A</text>
-      <path class="mono-ekor" d="M30 150 C 80 168 160 166 206 140" />
-    </svg>
-    <p class="kecil">The Wedding of</p>
-    <p class="nama-gerbang">Asa <span class="dan">&amp;</span> Amrizal</p>
-    <span class="ajak-ketuk">
-      <span class="denyut" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg></span>
-      Ketuk untuk memulai
-    </span>
-  </div>
-</div>
 
 <!-- COVER -->
 <section id="cover" aria-label="Sampul undangan">
@@ -91,6 +90,7 @@
       <p class="nama-tamu" id="namaTamu">Tamu Undangan</p>
     </div>
     <button id="bukaUndangan" class="tombol">Buka Undangan</button>
+    <p class="ajak-musik" id="ajakMusik"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>Ketuk layar untuk musik</p>
   </div>
 </section>
 
@@ -243,9 +243,9 @@
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
 </button>
 
-<script src="data.js?v=11"></script>
-<script src="flora.js?v=11"></script>
-<script src="ikon.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="flora.js?v=12"></script>
+<script src="ikon.js?v=12"></script>
 <script src="vendor/js/gsap.min.js"></script>
 <script src="vendor/js/ScrollTrigger.min.js"></script>
 <script src="vendor/js/SplitText.min.js"></script>
@@ -256,7 +256,7 @@
 <script src="vendor/js/confetti.browser.js"></script>
 <script src="vendor/js/swiper-bundle.min.js"></script>
 <script src="vendor/js/glightbox.min.js"></script>
-<script src="script.js?v=11"></script>
-<script src="anim.js?v=11"></script>
+<script src="script.js?v=12"></script>
+<script src="anim.js?v=12"></script>
 </body>
 </html>
