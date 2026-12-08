@@ -67,6 +67,11 @@
   .kol-ucapan.kosong{color:#B0A48C}
   .kol-tampil{white-space:nowrap}
   table.daftar tr.redup-baris td{opacity:.6}
+  table.daftar tbody tr.selesai td{background:#F2EFE7!important;color:#8E8471}
+  table.daftar tbody tr.selesai td.kol-acara.ok{background:#E7EEDF!important}
+  table.daftar tbody tr.selesai .nm{color:#8E8471;font-weight:600}
+  table.daftar tbody tr.selesai .tb.wa{background:#9DBFA5}
+  table.daftar tbody tr.selesai button,table.daftar tbody tr.selesai .tag{opacity:.7}
   table.daftar tr.redup-baris td.kol-tampil{opacity:1}
   .ev{margin-top:10px;padding:10px;border:1px solid var(--garis);border-radius:12px;background:var(--gading)}
   .ev.ok{background:var(--okbg);border-color:#BFD6B0}
@@ -157,7 +162,7 @@
       <div class="lbl">Acara</div>
       <div class="pilih" id="pAcara"><button data-v="semua" aria-pressed="true">Semua</button><button data-v="pernikahan" aria-pressed="false">Pernikahan</button><button data-v="ngunduh" aria-pressed="false">Ngunduh Mantu</button></div>
       <div class="baris" style="margin-top:6px">
-        <select id="fStatus" style="flex:1;min-width:140px"><option value="belum">Belum dikirim</option><option value="sudah">Sudah dikirim</option><option value="semua">Semua status</option></select>
+        <select id="fStatus" style="flex:1;min-width:140px"><option value="semua">Semua status</option><option value="belum">Belum dikirim</option><option value="sudah">Sudah dikirim</option></select>
         <input id="fCari" placeholder="Cari nama…" style="flex:2;min-width:150px">
       </div>
     </div>
@@ -414,7 +419,8 @@ Asa & Amrizal
     const thead = el("thead"); thead.append(kepala); tabel.append(thead);
     const tbody = el("tbody");
     tampil.forEach((t, i) => {
-      const tr = el("tr");
+      // Tamu yang sudah dikirim untuk semua acaranya tetap di daftar, barisnya disamarkan
+      const tr = el("tr", relevan(t).every((a) => t.kirim[a]) ? "selesai" : "");
       const tdNama = el("td", "kol-nama");
       tdNama.append(el("div", "nm", (i + 1) + ". " + t.nama));
       const tg = el("div", "tags"); tg.append(el("span", "tag", t.pemilik || "?"));
